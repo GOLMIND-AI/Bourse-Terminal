@@ -1,1633 +1,397 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GOLIX · ترمینال هوشمند نوسان‌گیری بورس ایران</title>
-<meta name="theme-color" content="#070b14">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="GOLIX">
-  <link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=1">
-<link rel="shortcut icon" type="image/png" href="icon.png?v=1">
-<link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=1">
-<link rel="manifest" href="manifest.json">
-<style>
-:root{--bg:#070b14;--panel:#0f172a;--line:#243352;--text:#f1f5ff;--mute:#9eb0d1;--up:#34d399;--down:#fb7185;--gold:#fbbf6a;--accent:#6c9bff}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Vazirmatn,Tahoma,sans-serif;color:var(--text);padding:14px;min-height:100vh;
-  background:radial-gradient(920px 520px at 85% -10%,#16264d 0,transparent 60%),radial-gradient(720px 420px at 0% 110%,#2b1a42 0,transparent 55%),var(--bg)}
-.wrap{max-width:1240px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-h1{font-size:21px;font-weight:900;display:flex;align-items:center;gap:8px;letter-spacing:.8px}
-.logo{background:linear-gradient(135deg,#6c9bff,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand-ic{width:34px;height:34px;border-radius:9px;object-fit:cover;flex:none;border:1px solid rgba(52,211,153,.4);box-shadow:0 0 12px rgba(52,211,153,.3)}
-.h1s{font-size:12.5px;color:var(--mute);font-weight:600;letter-spacing:0}
-.conn{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);flex-wrap:wrap}
-.chip{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:#dbe4fa;background:#16223d}
-.chip.up{border-color:#14805f;background:#0b2a22;color:var(--up)}
-.chip.gold{border-color:#9a6b20;background:#2b200c;color:var(--gold)}
-.chip.down{border-color:#8a2339;background:#2e1019;color:var(--down)}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--down)}.dot.on{background:var(--up);box-shadow:0 0 10px var(--up)}
-.card{background:linear-gradient(160deg,rgba(255,255,255,.065),rgba(255,255,255,.018)),rgba(15,23,42,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(130,160,220,.22);box-shadow:0 6px 22px rgba(0,0,0,.28);border-radius:14px;padding:14px;margin-bottom:12px}
-.card.goldCard{border-color:rgba(251,191,106,.75);background:linear-gradient(160deg,rgba(251,191,106,.14),rgba(15,23,42,.88))}
-.card.scan{border-color:rgba(108,155,255,.52)}
-.card.scalp{border-color:rgba(52,211,153,.48)}
-.lbl{font-size:11.5px;color:var(--mute);margin-bottom:5px}.val{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
-.sub{font-size:11px;color:var(--mute);margin-top:3px;line-height:1.6}
-.up{color:var(--up)}.down{color:var(--down)}.gold{color:var(--gold)}
-.r4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.r4 .card{margin:0;min-width:0;padding:10px;text-align:center}
-.r4 .lbl{font-size:11px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.r4 .val{font-size:16px;line-height:1.3;white-space:nowrap}
-.r4 .sub{font-size:10.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(min-width:900px){.r4{grid-template-columns:repeat(4,1fr)}.r4 .val{font-size:19px}}
-.tabs{display:flex;gap:6px;margin:4px 0 12px}
-.tabs button{flex:1 1 0;min-width:0;padding:8px 4px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--mute);font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
-.tabs button .ic{font-size:17px;line-height:1}
-.tabs button.on{background:#17306a;color:#fff;border-color:var(--accent);box-shadow:0 4px 14px rgba(108,155,255,.22)}
-.tp{display:none}.tp.on{display:block}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
-.main{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}
-.col{display:flex;flex-direction:column;min-width:0}
-.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.ph h3{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
-.badge{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:8px;border:1px solid}
-.badge.long{background:#0b2a22;color:var(--up);border-color:#14805f}
-.badge.short{background:#2e1019;color:var(--down);border-color:#8a2339}
-.badge.neutral{background:#1a2540;color:#cdd8f2;border-color:#3a4c75}
-.badge.gold{background:#2b200c;color:var(--gold);border-color:#a67322}
-.pulse{width:8px;height:8px;background:var(--up);border-radius:50%;box-shadow:0 0 8px var(--up);display:inline-block;animation:pulse 1.5s infinite}
-@keyframes pulse{0%{transform:scale(.95);opacity:.8}50%{transform:scale(1.3);opacity:1}100%{transform:scale(.95);opacity:.8}}
-.sig{border-radius:11px;padding:12px;text-align:center;font-weight:800;font-size:15px;margin-bottom:10px;border:1px solid;line-height:1.7}
-.sig.long{background:#0b2a22;color:var(--up);border-color:#14805f}
-.sig.short{background:#2e1019;color:var(--down);border-color:#8a2339}
-.sig.neutral{background:#1a2540;color:#e6edff;border-color:#3a4c75}
-.sig.gold{background:#2b200c;color:var(--gold);border-color:#b88024}
-.kv{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
-.kv:last-child{border:0}.kv b{font-variant-numeric:tabular-nums;text-align:left}
-.chk{font-size:12px;line-height:1.85}.chk.w{color:var(--gold)}.chk.g{color:var(--up)}.chk.r{color:var(--down)}
-.note{font-size:11px;color:var(--mute);line-height:1.85;margin-top:8px}
-.btnx{background:#14234a;color:#fff;border:1px solid var(--accent);border-radius:8px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.btnx:hover{filter:brightness(1.12)}
-.btnx.sm{padding:4px 8px;font-size:11.5px}.btnx.warn{border-color:#8a2339;background:#2e1019}.btnx.ib{border-color:#14805f;background:#0b2a22;color:#a7f3d0}
-.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-select,input[type=text],input[type=number],input:not([type]){background:#091020;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;min-width:0}
-.controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.controls input{flex:1;min-width:130px}
-.tw{overflow-x:auto;border-radius:10px}
-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;min-width:580px}
-th{color:var(--mute);font-weight:700;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel);z-index:2}
-td{padding:7px 6px;border-bottom:1px dashed var(--line);white-space:nowrap}
-tr.row{cursor:pointer}tr.row:hover,tr.row.sel{background:rgba(108,155,255,.14)}
-.star{cursor:pointer;color:var(--mute);font-size:15px;background:none;border:0}.star.on{color:var(--gold)}
-.pill{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;border:1px solid;display:inline-block}
-.pill.long{background:#0b2a22;color:var(--up);border-color:#14805f}
-.pill.short{background:#2e1019;color:var(--down);border-color:#8a2339}
-.pill.gold{background:#2b200c;color:var(--gold);border-color:#a67322}
-.pill.neutral{background:#1a2540;color:#cdd8f2;border-color:#3a4c75}
-.pill.none{color:var(--mute);border-color:var(--line)}
-.tag{font-size:10px;padding:1px 5px;border-radius:4px;margin-inline-start:4px;border:1px solid var(--line);color:var(--mute)}
-.tag.lev{color:#fbbf6a;border-color:#78531a;background:rgba(251,191,106,.1)}
-.tag.gold{color:#fde047;border-color:#856817;background:rgba(253,224,71,.1)}
-.obtbl{width:100%;min-width:0;font-size:11px;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.obtbl th{position:static;background:#0c1428;text-align:center;padding:5px 4px;font-size:10.5px}
-.obtbl td{text-align:center;padding:5px 4px;position:relative}
-.obtbl .bcell{color:var(--up);font-weight:700}.obtbl .scell{color:var(--down);font-weight:700}
-canvas{width:100%;height:280px;display:block;border-radius:10px;background:#091020;margin:8px 0}
-.calc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mute)}.f input{width:100%}
-.miniList{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.mItem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(9,16,32,.65);cursor:pointer;font-size:12px}
-.mItem:hover{border-color:var(--accent)}
-.demo{background:#2e1019;border:1px solid #8a2339;color:#ffb3c1;border-radius:10px;padding:8px 12px;font-size:12px;margin-bottom:10px;display:none;text-align:center}
-#toasts{position:fixed;top:10px;left:10px;right:10px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-height:92vh;overflow-y:auto}
-.toast{pointer-events:auto;cursor:pointer;background:#0d1426;border:2px solid var(--accent);border-radius:12px;padding:12px 14px;padding-inline-end:38px;position:relative;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 30px rgba(0,0,0,.6);animation:tin .25s;white-space:pre-line}
-.toast.long{border-color:var(--up)}.toast.short{border-color:var(--down)}.toast.gold{border-color:var(--gold)}
-.toast b{font-size:14.5px}.toast span{font-size:12.5px;color:#dbe4fa;line-height:1.7}
-.toast .x{position:absolute;top:6px;left:8px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#1a2540;color:#fff;font-size:14px;cursor:pointer}
-@keyframes tin{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
-#boot-err{display:none;background:#2e1019;color:#ffb3c1;border:1px solid #8a2339;border-radius:10px;padding:10px;font-size:12px;margin-bottom:10px;direction:ltr;text-align:left;white-space:pre-wrap}
-.gd h3{font-size:14.5px;margin:14px 0 6px;color:#fff}.gd p,.gd li{font-size:12.5px;line-height:1.95;color:#dbe4fa}.gd ul{padding-inline-start:18px}
-footer{text-align:center;font-size:11px;color:var(--mute);margin-top:14px;line-height:1.9}
-@media(max-width:940px){.g2,.main{grid-template-columns:1fr}canvas{height:240px}}
-@media(max-width:600px){#tbl{min-width:0}#tbl th:nth-child(5),#tbl td:nth-child(5),#tbl th:nth-child(6),#tbl td:nth-child(6){display:none}}
-@media(max-width:480px){body{padding:10px}h1{font-size:18px}.val{font-size:16px}.card{padding:11px}}
-  /* === GOLIX v1.1: هدر شیک، زنگوله هشدار و تنظیمات کشویی === */
-.ib-mini{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:1px solid #14805f;background:rgba(11,42,34,.85);color:#a7f3d0;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap}
-.ib-mini:hover{filter:brightness(1.15)}
-.bell-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#121d38;color:#f1f5ff;font-size:15px;cursor:pointer;touch-action:manipulation}
-.bell-btn:hover{border-color:var(--accent)}
-.bell-btn.ring{animation:pulse .6s 2}
-.bell-cnt{position:absolute;top:-4px;left:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;border:1.5px solid #070b14}
-.bell-cnt.on{display:inline-flex}
-.al-ov{position:fixed;inset:0;z-index:9998;background:rgba(3,6,14,.72);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:54px 12px 16px}
-.al-ov.on{display:flex}
-.al-box{width:100%;max-width:520px;max-height:82vh;display:flex;flex-direction:column;background:#0d1426;border:1px solid var(--accent);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.65);overflow:hidden}
-.al-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line);background:#101a33}
-.al-hd h3{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px}
-.al-list{padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.al-item{padding:9px 11px;border-radius:10px;border:1px solid var(--line);border-inline-start:3px solid var(--accent);background:rgba(15,23,42,.85);cursor:pointer;display:flex;flex-direction:column;gap:4px}
-.al-item.long{border-inline-start-color:var(--up)}.al-item.short{border-inline-start-color:var(--down)}.al-item.gold{border-inline-start-color:var(--gold)}
-.al-item.unread{background:rgba(23,48,106,.35)}
-.al-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px}
-.al-body{font-size:11.5px;color:#dbe4fa;line-height:1.7;white-space:pre-line}
-.cfg-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding:7px 11px;border-radius:10px;background:rgba(15,23,42,.65);border:1px solid var(--line);font-size:12px;color:var(--mute)}
-details.cfg-acc{padding:0;overflow:hidden;margin-bottom:10px}
-details.cfg-acc>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;font-weight:800;user-select:none;touch-action:manipulation}
-details.cfg-acc>summary::-webkit-details-marker{display:none}
-details.cfg-acc>summary .acc-r{display:flex;align-items:center;gap:8px;min-width:0}
-details.cfg-acc>summary .acc-l{display:flex;align-items:center;gap:7px;flex:none}
-details.cfg-acc>summary .chev{color:var(--mute);transition:transform .2s;font-size:14px}
-details.cfg-acc[open]>summary{border-bottom:1px dashed var(--line)}
-details.cfg-acc[open]>summary .chev{transform:rotate(180deg);color:var(--accent)}
-.acc-bd{padding:12px 14px;display:grid;gap:10px}
-.wm-grid{display:grid;grid-template-columns:1fr;gap:7px}
-@media(min-width:720px){.wm-grid{grid-template-columns:repeat(3,1fr)}}
-.wm-opt{padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#091020;color:var(--text);text-align:right;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:3px}
-.wm-opt b{font-size:12.5px}.wm-opt span{font-size:11px;color:var(--mute);line-height:1.5}
-.wm-opt.on{border-color:var(--accent);background:#142854;box-shadow:0 0 0 1px rgba(108,155,255,.35)}
-.wl-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow-y:auto;padding:8px;border-radius:10px;background:#091020;border:1px solid var(--line)}
-.wl-chip{padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:#111a30;color:#dbe4fa;font:inherit;font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
-.wl-chip.on{border-color:var(--up);background:#0b2a22;color:var(--up);font-weight:700}
-</style>
-</head>
-<body>
-<div class="wrap">
-<div id="boot-err"></div>
-
-<header>
-  <h1><img src="icon.png?v=1" alt="GOLIX" class="brand-ic"><span class="logo">GOLIX</span> <span class="h1s">ترمینال نوسان‌گیری بورس ایران</span></h1>
-  <div class="conn">
-    <a class="ib-mini" href="https://online.ibtrader.ir/dashboard/stock/basic" target="golix_ibtrader" rel="noopener" title="باز کردن کارگزاری IBTrader">📈 IBTrader</a>
-    <button type="button" id="bellBtn" class="bell-btn" title="مرکز هشدارها">🔔<span id="bellCnt" class="bell-cnt">0</span></button>
-    <span id="dot" class="dot"></span>
-    <span id="status">در حال اتصال...</span>
-  </div>
-</header>
-<div id="alertDrawer" class="al-ov" aria-hidden="true">
-  <div class="al-box">
-    <div class="al-hd">
-      <h3>🔔 مرکز هشدارها <span id="alCountLbl" class="chip">۰</span></h3>
-      <div style="display:flex;gap:6px">
-        <button type="button" id="alClrBtn" class="btnx sm warn">پاک‌کردن</button>
-        <button type="button" id="alCloseBtn" class="btnx sm">✕</button>
-      </div>
-    </div>
-    <div id="alList" class="al-list"><div class="sub">هنوز هشداری ثبت نشده است.</div></div>
-  </div>
-</div>
-
-<div id="demoBar" class="demo">⚠ حالت نمایشی (آزمایشی): داده‌ها ساختگی هستند و فقط برای تست ظاهر و موتورها خارج از ساعت بازارند.</div>
-
-<div class="r4">
-  <div class="card"><div class="lbl">وضعیت بازار / شاخص کل</div><div id="mState" class="val">—</div><div class="sub" id="mTime"></div></div>
-  <div class="card"><div class="lbl">پهنای بازار (مثبت / منفی)</div><div id="mBreadth" class="val">—</div><div class="sub" id="mBreadthS"></div></div>
-  <div class="card"><div class="lbl">خالص ورود پول حقیقی</div><div id="mFlow" class="val">—</div><div class="sub" id="mVal"></div></div>
-  <div class="card"><div class="lbl">صف خرید / فروش · دلار و طلا</div><div id="mQ" class="val">—</div><div class="sub" id="mIran">دریافت نرخ ایران...</div></div>
-</div>
-
-<div class="tabs" id="tabs">
-  <button data-t="sig"><span class="ic">🎯</span><span>سیگنال‌ها</span></button>
-  <button data-t="ana"><span class="ic">📊</span><span>تحلیل و بازار</span></button>
-  <button data-t="cfg"><span class="ic">⚙</span><span>تنظیمات</span></button>
-  <button data-t="guide"><span class="ic">📖</span><span>راهنما</span></button>
-</div>
-
-<!-- ========== تب ۱: سیگنال‌ها (پیشنهاد طلایی + تابلوخوانی لحظه‌ای + اسکنر سوئینگ + رادار خروج) ========== -->
-<div class="tp" id="tp-sig">
-  <div id="goldWrap"></div>
-
-  <div class="g2">
-    <div class="card scalp">
-      <div class="ph">
-        <h3><span class="pulse"></span>⚡ شکار لحظه‌ای تابلوخوانی (نوسان سریع)</h3>
-        <span id="tapeBadge" class="badge neutral">در حال رصد...</span>
-      </div>
-      <div id="tapeBody" aria-live="polite"><div class="sub">در حال دریافت دیده‌بان، حقیقی/حقوقی و ۵ سطر مظنه...</div></div>
-    </div>
-
-    <div class="card scan">
-      <div class="ph">
-        <h3><span class="pulse"></span>🧠 اسکنر سوئینگ چندلایه (۱ تا ۵ روز)</h3>
-        <span id="swingBadge" class="badge neutral">در حال تحلیل...</span>
-      </div>
-      <div id="swingBody" aria-live="polite"><div class="sub">در حال دریافت تاریخچه روزانه و محاسبه لایه‌های تکنیکال...</div></div>
-    </div>
-  </div>
-
-  <div class="card" id="sellRadarCard">
-    <div class="ph">
-      <h3>🚨 رادار فشار فروش و هشدار خروج هوشمند</h3>
-      <span id="sellBadge" class="badge neutral">۰ هشدار</span>
-    </div>
-    <div id="sellBody"><div class="sub">موردی با تایید کامل خروج پول و شکست ساختار دیده نشد.</div></div>
-  </div>
-</div>
-
-<!-- ========== تب ۲: تحلیل و بازار (جدول + نمودار و ۵ سطر + ماشین‌حساب + دفترچه و کنترل ریسک) ========== -->
-<div class="tp" id="tp-ana">
-  <div class="main">
-    <div class="col">
-      <div class="card">
-        <div class="ph"><h3>تابلوی هوشمند کل بازار</h3><span id="progress" class="sub"></span></div>
-        <div class="controls">
-          <input id="q" placeholder="جستجوی نماد یا شرکت (مثلاً فولاد، اهرم، عیار...)">
-          <select id="cat">
-            <option value="all">همه دارایی‌ها</option>
-            <option value="stock">فقط سهام عادی</option>
-            <option value="etf_lev">صندوق‌های اهرمی</option>
-            <option value="etf_gold">صندوق‌های طلا</option>
-          </select>
-          <select id="flt">
-            <option value="all">همه وضعیت‌ها</option>
-            <option value="golden">🌟 پیشنهاد طلایی</option>
-            <option value="buy">🟢 سیگنال خرید معتبر</option>
-            <option value="tape">⚡ شکار لحظه‌ای</option>
-            <option value="sell">🔴 هشدار فروش/خروج</option>
-            <option value="watch">★ دیده‌بان من</option>
-          </select>
-        </div>
-        <div class="tw" style="max-height:600px;overflow-y:auto">
-          <table id="tbl">
-            <thead>
-              <tr><th></th><th>نماد</th><th>قیمت</th><th>تغییر</th><th>ارزش (م.ت)</th><th>قدرت / سرانه</th><th>امتیاز</th><th>وضعیت</th></tr>
-            </thead>
-            <tbody id="tb"></tbody>
-          </table>
-        </div>
-        <div class="note">قیمت‌ها به ریال و ارزش به میلیارد تومان است. روی هر نماد بزن تا نمودار، ۵ سطر سفارش، گیت‌های ایمنی و دکمه انتقال سریع به IBTrader باز شود.</div>
-      </div>
-    </div>
-
-    <div class="col">
-      <div class="card" id="detail"><div class="sub">یک نماد را از جدول یا کارت‌های سیگنال انتخاب کن.</div></div>
-
-      <div class="card" id="riskCard">
-        <div class="ph"><h3>🛡 کنترل ریسک نوسان‌گیری</h3><span id="riskBadge" class="badge long">آزاد</span></div>
-        <div id="riskBody"></div>
-      </div>
-
-      <div class="card" id="journalCard">
-        <div class="ph"><h3>📓 دفترچه سیگنال‌ها و وین‌ریت</h3><button id="jClear" class="btnx sm warn">پاک‌کردن</button></div>
-        <div id="jStats" class="sub" style="margin-bottom:8px"></div>
-        <div id="jBody"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ========== تب ۳: تنظیمات و اتصال سرور ========== -->
-<div class="tp" id="tp-cfg">
-  <div class="cfg-bar">
-    <span>منوهای تنظیمات (کشویی)</span>
-    <div style="display:flex;gap:6px">
-      <button type="button" id="cfgOpenAll" class="btnx sm">باز کردن همه</button>
-      <button type="button" id="cfgCloseAll" class="btnx sm">بستن همه</button>
-    </div>
-  </div>
-
-  <details class="card cfg-acc" id="accWatch">
-    <summary>
-      <span class="acc-r">🎯 حالت اسکن و انتخاب سهام (دیده‌بان)</span>
-      <span class="acc-l"><span id="wmChip" class="chip up">اهرم و طلا + دیده‌بان</span><span class="chev">▾</span></span>
-    </summary>
-    <div class="acc-bd">
-      <div class="wm-grid" id="wmGrid">
-        <button type="button" class="wm-opt" data-wm="etf_watch">
-          <b>⚡ اهرم و طلا + دیده‌بان من (پیشنهادی)</b>
-          <span>صندوق‌های اهرمی و طلا همیشه رصد می‌شوند؛ از سهام عادی فقط تیک‌زده‌های تو.</span>
-        </button>
-        <button type="button" class="wm-opt" data-wm="watch">
-          <b>★ فقط دیده‌بان منتخب من</b>
-          <span>فقط نمادهایی که پایین تیک می‌زنی سیگنال و صدای هشدار می‌دهند.</span>
-        </button>
-        <button type="button" class="wm-opt" data-wm="all">
-          <b>🌐 کل بازار (فقط شکارهای قوی)</b>
-          <span>کل بازار رصد می‌شود؛ با فیلتر امتیاز سخت‌گیرانه‌تر برای جلوگیری از شلوغی.</span>
-        </button>
-      </div>
-      <div class="controls" style="margin:2px 0 0">
-        <input id="wlSearch" placeholder="جستجوی نماد برای تیک زدن (مثلاً فملی، فولاد، اهرم، عیار...)">
-      </div>
-      <div class="btnrow" style="margin:0">
-        <button type="button" id="wlAddLev" class="btnx sm">+ همه اهرمی‌ها</button>
-        <button type="button" id="wlAddGold" class="btnx sm">+ همه طلاها</button>
-        <button type="button" id="wlAddTop" class="btnx sm">+ ۲۰ سهم پرارزش</button>
-        <button type="button" id="wlClrAll" class="btnx sm warn">پاک‌کردن تیک‌ها</button>
-      </div>
-      <div id="wlInfo" class="sub" style="margin:0"></div>
-      <div id="wlBox" class="wl-chips"><div class="sub">در حال دریافت لیست نمادها...</div></div>
-    </div>
-  </details>
-
-  <details class="card cfg-acc" id="accCap">
-    <summary>
-      <span class="acc-r">💰 سرمایه، کارمزد و فیلتر امتیاز</span>
-      <span class="acc-l"><span id="capChip" class="chip">—</span><span class="chev">▾</span></span>
-    </summary>
-    <div class="acc-bd">
-      <div class="calc">
-        <label class="f">سرمایه کل (میلیون تومان)<input id="capital" type="number" inputmode="decimal"></label>
-        <label class="f">ریسک هر معامله (٪ سرمایه)<input id="risk" type="number" inputmode="decimal" step="0.1"></label>
-        <label class="f">کارمزد رفت‌وبرگشت سهام (٪)<input id="feeStock" type="number" inputmode="decimal" step="0.01"></label>
-        <label class="f">کارمزد رفت‌وبرگشت صندوق اهرمی/طلا (٪)<input id="feeEtf" type="number" inputmode="decimal" step="0.01"></label>
-        <label class="f">حداقل ارزش معاملات (میلیارد تومان)<input id="minVal" type="number" inputmode="decimal"></label>
-        <label class="f">حداقل امتیاز سیگنال معتبر<input id="minScore" type="number" inputmode="numeric"></label>
-      </div>
-    </div>
-  </details>
-
-  <details class="card cfg-acc" id="accAlert">
-    <summary>
-      <span class="acc-r">🔔 صدا و مرکز هشدارها</span>
-      <span class="acc-l"><span id="sndChip" class="chip up">صدا روشن</span><span class="chev">▾</span></span>
-    </summary>
-    <div class="acc-bd">
-      <div class="sub" style="margin:0">هشدارها دیگر جلوی صفحه باز نمی‌شوند؛ صدای هشدار همیشه پخش می‌شود و جزئیات در آیکون زنگولهٔ بالا ذخیره می‌شود.</div>
-      <div class="btnrow" style="margin:0">
-        <button id="alertBtn" class="btnx">هشدار</button>
-        <button id="testBtn" class="btnx">🔔 تست صدا و ثبت در زنگوله</button>
-        <button type="button" id="openBellCfg" class="btnx">📋 مشاهده لیست هشدارها</button>
-      </div>
-    </div>
-  </details>
-
-  <details class="card cfg-acc" id="accConn">
-    <summary>
-      <span class="acc-r">🔌 اتصال سرور، حالت نمایشی و عیب‌یابی</span>
-      <span class="acc-l"><span id="cfgStat" class="sub" style="margin:0"></span><span class="chev">▾</span></span>
-    </summary>
-    <div class="acc-bd">
-      <label class="f">آدرس Worker کلودفلر (خالی = اتصال مستقیم ایران)
-        <input id="proxy" dir="ltr" placeholder="خالی بگذارید (اتصال مستقیم به TSETMC)">
-      </label>
-      <label style="font-size:13px;display:flex;gap:8px;align-items:center">
-        <input id="demo" type="checkbox"> حالت نمایشی (داده ساختگی برای تست ظاهر خارج از ساعت بورس)
-      </label>
-      <div class="btnrow" style="margin:0">
-        <button id="retryBtn" class="btnx">🔄 دریافت دوباره</button>
-        <button id="diagBtn" class="btnx">🩺 عیب‌یابی Worker و TSETMC</button>
-      </div>
-      <div id="diag" class="note" dir="auto"></div>
-    </div>
-  </details>
-</div>
-<!-- ========== تب ۴: راهنما ========== -->
-<div class="tp" id="tp-guide">
-  <div class="card gd">
-    <h2>📖 دفترچه راهنمای کامل و سادهٔ GOLIX (نسخه ۱.۲)</h2>
-    <p>اگر هیچ تخصصی در تحلیل بورس ایران نداری، این دفترچه دقیقاً برای تو نوشته شده است. هدف <b>GOLIX</b> این است که پیچیدگی‌های تابلو و نمودار را خودش بررسی کند و فقط وقتی شرایط واقعاً قوی بود، به زبان ساده بگوید <b>چی، روی چه قیمتی، چقدر بخری و کی بفروشی</b>.</p>
-
-    <h3>۱. واقعیت بورس ایران و رانت (چرا GOLIX متفاوت کار می‌کند؟)</h3>
-    <p>در بورس ایران خیلی وقت‌ها خبر و رانت زودتر از تحلیل‌های کتابی قیمت را تکان می‌دهد. هیچ برنامه‌ای در دنیا نمی‌تواند آینده را ۱۰۰٪ قطعی پیش‌بینی کند؛ اما یک قانون واقعی وجود دارد: <b>پول بزرگ (پول هوشمند و رانتی) نمی‌تواند بی‌صدا وارد شود</b>. قبل از اینکه خبر پخش شود، ردپایش در <b>سرانه خریدار، قدرت خریدار حقیقی، حجم مشکوک و شکاف قیمت پایانی</b> دیده می‌شود. GOLIX دقیقاً همین ردپاها را شکار می‌کند و جلوی خرید در سقف و تله‌ها را می‌گیرد.</p>
-
-    <h3>۲. شروع سریع در ۴ قدم (فقط یک‌بار تنظیم کن)</h3>
-    <ul>
-      <li><b>قدم ۱ (تنظیم سرمایه):</b> برو تب «تنظیمات» ← منوی «سرمایه، کارمزد و فیلتر امتیاز». سرمایه کل خودت (به میلیون تومان) و درصد ریسک هر معامله (پیشنهاد امن: <b>۱٪</b>) را وارد کن تا برنامه حجم دقیق خریدت را خودش حساب کند.</li>
-      <li><b>قدم ۲ (انتخاب نمادها تا شلوغ نشود):</b> در تب «تنظیمات» ← «حالت اسکن و انتخاب سهام»، حالت <b>«⚡ اهرم و طلا + دیده‌بان من»</b> را انتخاب کن. در این حالت همه صندوق‌های اهرمی و طلا رصد می‌شوند و از سهام عادی فقط همان‌هایی که خودت تیک می‌زنی (مثلاً ۱۰ تا ۲۰ سهم پرارزش).</li>
-      <li><b>قدم ۳ (روشن بودن صدا):</b> مطمئن شو در منوی «صدا و مرکز هشدارها» صدا روشن است و یک‌بار روی صفحه کلیک کن تا مرورگر اجازه پخش صدا بدهد. دیگر هیچ کادر مزاحمی جلوی صفحه نمی‌آید؛ فقط <b>صدا پخش می‌شود</b> و جزئیاتش می‌رود داخل <b>آیکون زنگولهٔ بالا (🔔)</b>.</li>
-      <li><b>قدم ۴ (دکمهٔ جادویی «✅ خریدم»):</b> هر وقت یک سیگنال را در کارگزاری خریدی، روی کارت همان سیگنال دکمهٔ <b>«✅ خریدم (پایش خروج)»</b> را بزن. از آن لحظه GOLIX معاملهٔ تو را زیر نظر می‌گیرد و به‌محض رسیدن به حد سود (TP1)، حد ضرر (SL) یا خروج پول هوشمند، با صدا خبرت می‌کند.</li>
-    </ul>
-
-    <h3>۳. کدام موتور به درد چه کاری می‌خورد؟</h3>
-    <ul>
-      <li><b>🌟 پیشنهاد طلایی (بهترین و کم‌ریسک‌ترین):</b> یعنی هر دو موتور لحظه‌ای و سوئینگ روی یک نماد هم‌زمان نظر مثبت دارند. کم پیش می‌آید ولی بالاترین درجه اطمینان را دارد.</li>
-      <li><b>⚡ موتور نوسان‌گیری لحظه‌ای (مخصوص صندوق‌های اهرمی و طلا):</b> برای سودهای سریعِ همان روز یا ۱ روزه. چرا صندوق‌ها برای نوسان روزانه بهترند؟ چون کارمزد رفت‌وبرگشت صندوق‌های اهرمی (اهرم، شتاب، موج، توان، نارنج، بیدار، جهش) و طلا (عیار، طلا، کهربا، لوتوس، گوهر) فقط <b>۰٫۲۴٪</b> و دامنه نوسانشان بازتر است؛ اما کارمزد سهام عادی <b>۱٫۲۵٪</b> است که نصف سود روزانه را می‌خورد. در کارت این موتور دقیقاً قیمت خرید، قیمت فروش (TP1/TP2)، حد ضرر و ساعت پیشنهادی خروج نوشته شده است.</li>
-      <li><b>🧠 موتور شکار مثبت فردا و سوئینگ (۱ تا ۵ روزه):</b> این موتور ۶ لایه (روند، پول هوشمند، حجم مشکوک صعودی، مومنتوم، تابلو و ۵ سطر سفارش) را می‌سنجد و با شاخص <b>«مثبت فردا ٪»</b> نشان می‌دهد کدام نماد بیشترین شانس را دارد که فردا هم مثبت باز شود و چند روز حرکت کند. همچنین بر اساس دامنه نوسان همان نماد، تخمین می‌زند حدود چند روز کاری تا رسیدن به قیمت فروش زمان می‌برد.</li>
-      <li><b>🚨 رادار خروج و فشار فروش:</b> هر وقت در نمادهای دیده‌بان تو پول هوشمند شروع به فرار کرد، هشدار قرمز و صدای اخطار می‌دهد تا سودت نپرد.</li>
-    </ul>
-
-    <h3>۴. ساعات طلایی بورس ایران (کی پای سیستم باشی؟)</h3>
-    <ul>
-      <li><b>۰۹:۰۰ تا ۰۹:۲۵ (شروع پرهیجان):</b> بازار تازه باز شده و هیجان خرید و فروش بالاست؛ معمولاً صبر کردن تا ۰۹:۲۰ جلوی تلهٔ اول صبح را می‌گیرد.</li>
-      <li><b>۰۹:۲۵ تا ۱۱:۳۰ (بهترین زمان شکار نوسان لحظه‌ای):</b> روند واقعی روز شکل گرفته، پول هوشمند خودش را نشان داده و هنوز تا بسته شدن بازار زمان کافی هست.</li>
-      <li><b>۱۱:۳۰ تا ۱۲:۲۵ (بهترین زمان شکار «مثبت فردا»):</b> اگر سهمی در یک ساعت آخر با سرانه بالا و شکاف مثبت پایانی خریداری شود، شانس مثبت باز شدنش در فردا خیلی بالاتر است. برای نوسانِ روزانهٔ صندوق اهرمی، معمولاً بهتر است قبل از ۱۲:۱۵ سودت را ببندی.</li>
-      <li><b>۱۲:۳۰ تا ۱۷:۰۰ (صندوق‌های طلا):</b> بعد از بسته شدن سهام، معاملات صندوق‌های طلا ادامه دارد و بر اساس قیمت دلار و انس جهانی حرکت می‌کنند.</li>
-    </ul>
-
-    <h3>۵. معنی سادهٔ اصطلاحات داخل برنامه (بدون زبان پیچیده)</h3>
-    <ul>
-      <li><b>قدرت خریدار حقیقی:</b> نسبت میانگین پول هر خریدار به هر فروشنده. بالای <b>۱٫۵</b> یعنی پول‌های درشت دارند می‌خرند و خرده‌پاها می‌فروشند (عالی). زیر <b>۰٫۸</b> یعنی پول درشت دارد خارج می‌شود (خطر).</li>
-      <li><b>سرانه خریدار (م.ت):</b> هر نفر به‌طور میانگین چند میلیون تومان خریده. بالای <b>۳۵–۴۰ میلیون تومان</b> یعنی خریدارها جدی و پرپول‌اند.</li>
-      <li><b>شکاف آخرین به پایانی:</b> در بورس ایران، قیمت شروع فردا بر اساس «قیمت پایانی» امروز تعیین می‌شود. وقتی «آخرین معامله» بیشتر از ۱٪ بالاتر از «پایانی» باشد، یعنی تقاضا در انتهای بازار داغ بوده و شانس مثبت فردا بالاست.</li>
-      <li><b>حجم مشکوک (مثلاً ۲٫۵×):</b> یعنی حجم معاملات امروز ۲٫۵ برابر میانگین ۲۰ روز گذشته است. اگر روی کندل سبز و مثبت باشد، نشانهٔ ورود خبر یا پول هوشمند است.</li>
-      <li><b>ورود / حداکثر ورود:</b> اگر قیمت از «حداکثر ورود» بالاتر رفته بود، دیر شده؛ دنبالش ندو و منتظر فرصت بعدی بمان.</li>
-      <li><b>TP1 و TP2 (قیمت فروش / حد سود):</b> TP1 هدف اول و مطمئن‌تر است (می‌توانی نصف یا کل معامله را اینجا بفروشی). TP2 هدف دوم برای وقتی است که بازار خیلی قوی است. درصد کنارش <b>سود خالص پس از کسر کارمزد</b> است.</li>
-      <li><b>SL (حد ضرر — مهم‌ترین عدد صفحه):</b> قیمتی که اگر سهم به آن رسید یعنی تحلیل ما اشتباه بوده و باید بدون تعصب بفروشی تا ضررت کوچک بماند و هرگز قفلِ ضرر سنگین نشوی.</li>
-      <li><b>RR خالص:</b> نسبت سود احتمالی به ضرر احتمالی بعد از کسر کارمزد. مثلاً RR برابر <b>۲</b> یعنی اگر ببری ۲ برابر مقداری که ریسک کرده‌ای سود می‌کنی.</li>
-      <li><b>حجم مبنا:</b> در سهام عادی اگر حجم مبنا پر نشود، قیمت پایانی کامل مثبت نمی‌شود (صندوق‌های اهرمی و طلا حجم مبنا ندارند).</li>
-    </ul>
-
-    <h3>۶. خرید سریع در کارگزاری IBTrader و ۴ قانون طلایی</h3>
-    <ul>
-      <li>روی دکمهٔ سبز <b>📈 IBTrader</b> روی هر سیگنال بزن ← اسم نماد خودکار کپی می‌شود و کارگزاری باز می‌شود ← فقط در کادر جستجوی کارگزاری <b>Ctrl + V</b> بزن و معامله کن.</li>
-      <li><b>قانون ۱:</b> وقتی کارت سیگنال نوشته <b>«⚠ الان نخر — رد شده در...»</b> یعنی هنوز یکی از فیلترهای ایمنی پاس نشده؛ فقط وقتی بخر که برچسب سبز «سیگنال فعال» روشن است.</li>
-      <li><b>قانون ۲:</b> هیچ‌وقت کل پولت را در یک نماد نریز؛ حداکثر ۳ معاملهٔ هم‌زمان باز داشته باش (برنامه خودش روی ۳ معامله یا ۳ ضرر پیاپی قفل ایمنی می‌گذارد تا از ضرر هیجانی جلوگیری کند).</li>
-      <li><b>قانون ۳:</b> برای سهام عادی، نوسانِ چندساعته به خاطر کارمزد ۱٫۲۵٪ به‌صرفه نیست؛ نوسان سریع را روی <b>صندوق‌های اهرمی و طلا</b> بزن و سهام عادی را با موتور <b>سوئینگ (چندروزه)</b> معامله کن.</li>
-      <li><b>قانون ۴:</b> بدون حد ضرر (SL) وارد هیچ معامله‌ای نشو و بعد از هر خرید، دکمهٔ <b>«✅ خریدم (پایش خروج)»</b> را بزن تا برنامه مراقب خروجت باشد.</li>
-    </ul>
-  </div>
-</div>
-
-<footer>
-  <b>GOLIX v1.2</b> · داده: TSETMC + نوبیتکس/TGJU | کارگزاری متصل: IBTrader<br>
-  این سیستم یک دستیار تحلیلی هوشمند است و تضمین قطعی سود ندارد؛ همیشه با حد ضرر (SL) و حجم مدیریت‌شده معامله کن.
-</footer>
-  <b>GOLIX v1.0</b> · داده: TSETMC + نوبیتکس/TGJU | کارگزاری متصل: IBTrader<br>
-  این سیستم یک دستیار تحلیلی شخصی است و تضمین سود ندارد؛ همیشه با حد ضرر و حجم مدیریت‌شده معامله کن.
-</footer>
-</div>
-
-<script>
-window.addEventListener('error',e=>{const b=document.getElementById('boot-err');if(b){b.style.display='block';b.textContent='JS error: '+(e.message||'')+' @'+(e.lineno||'')}});
-const $=id=>document.getElementById(id);
-const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const fa=(n,d=0)=>n==null||n===''||!Number.isFinite(Number(n))?'—':Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d});
-const pct=n=>Number.isFinite(n)?(n>=0?'+':'')+fa(n,2)+'٪':'—';
-const num=x=>Number.isFinite(+x)?+x:0;
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const normFa=s=>String(s||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\u200c+/g,' ').trim();
-const tmT=()=>new Date().toLocaleTimeString('fa-IR',{timeZone:'Asia/Tehran',hour12:false});
-const BTOMAN=1e10,MTOMAN=1e7;
-const IB_URL='https://online.ibtrader.ir/dashboard/stock/basic';
-
-/* ---------- تنظیمات ---------- */
-const CFG=Object.assign(
-  {proxy:'',capital:100,risk:1,feeStock:1.25,feeEtf:0.24,minVal:4,minScore:68,alert:true,demo:false,watchMode:'etf_watch'},
-  (()=>{try{return JSON.parse(ls.get('gxcfg'))||{}}catch(e){return{}}})()
-);
-if(!['etf_watch','watch','all'].includes(CFG.watchMode))CFG.watchMode='etf_watch';
-const saveCfg=()=>ls.set('gxcfg',JSON.stringify(CFG));
-const wmLabel=m=>m==='watch'?'فقط دیده‌بان':m==='all'?'کل بازار (قوی)':'اهرم و طلا + دیده‌بان';
-function inScope(S){
-  if(CFG.watchMode==='all')return true;
-  if(CFG.watchMode==='watch')return pick.has(S.code);
-  return S.kind==='etf_lev'||S.kind==='etf_gold'||pick.has(S.code);
-}
-function updateCfgChips(){
-  const wm=$('wmChip'),cp=$('capChip'),sn=$('sndChip');
-  if(wm)wm.textContent=wmLabel(CFG.watchMode)+' ('+fa(pick.size)+' تیک)';
-  if(cp)cp.textContent=fa(CFG.capital)+' م.ت · امتیاز ≥'+fa(CFG.minScore);
-  if(sn){sn.textContent=CFG.alert?'صدا روشن':'صدا خاموش';sn.className='chip '+(CFG.alert?'up':'down');}
-  document.querySelectorAll('#wmGrid .wm-opt').forEach(b=>b.classList.toggle('on',b.dataset.wm===CFG.watchMode));
-}
-function renderWatchPicker(){
-  const box=$('wlBox'),info=$('wlInfo');
-  if(!box)return;
-  window.__wlInit=ST.length;
-  const q=normFa($('wlSearch')?.value||'');
-  const activeCnt=ST.filter(inScope).length;
-  if(info)info.textContent='تیک‌زده‌های تو: '+fa(pick.size)+' نماد · کل نمادهای فعال در این حالت: '+fa(activeCnt)+' از '+fa(ST.length);
-  if(!ST.length){box.innerHTML='<div class="sub">در حال دریافت لیست نمادها...</div>';return;}
-  let list=ST.slice();
-  if(q)list=list.filter(s=>s.sym.includes(q)||s.name.includes(q));
-  list.sort((a,b)=>{
-    const pa=pick.has(a.code)?2:(a.kind!=='stock'?1:0);
-    const pb=pick.has(b.code)?2:(b.kind!=='stock'?1:0);
-    if(pb!==pa)return pb-pa;
-    return b.val-a.val;
-  });
-  box.replaceChildren();
-  list.slice(0,90).forEach(s=>{
-    const on=pick.has(s.code);
-    const btn=mk('button','wl-chip'+(on?' on':''),(on?'✓ ':'+ ')+s.sym+(s.kind==='etf_lev'?' (اهرم)':s.kind==='etf_gold'?' (طلا)':''));
-    btn.type='button';
-    btn.addEventListener('click',()=>{
-      pick.has(s.code)?pick.delete(s.code):pick.add(s.code);
-      watchSave();renderWatchPicker();updateCfgChips();analyzeAll();ensureHist(s.code);
-    });
-    box.append(btn);
-  });
-  if(!list.length)box.append(mk('div','sub','نمادی پیدا نشد.'));
-}
-['proxy','capital','risk','feeStock','feeEtf','minVal','minScore'].forEach(k=>{
-  const el=$(k);el.value=CFG[k];
-  el.addEventListener('change',()=>{
-    CFG[k]=k==='proxy'?el.value.trim():(parseFloat(el.value)||CFG[k]);
-    saveCfg();updateCfgChips();
-    if(k==='proxy')refresh(true);else analyzeAll();
-  });
-});
-$('demo').checked=CFG.demo;
-$('demo').addEventListener('change',e=>{
-  CFG.demo=e.target.checked;saveCfg();
-  ST=[];HIST={};RES=[];TICKS={};CONFIRM={};
-  refresh(true);
-});
-$('wmGrid')?.addEventListener('click',e=>{
-  const b=e.target.closest('.wm-opt');if(!b)return;
-  CFG.watchMode=b.dataset.wm;saveCfg();updateCfgChips();renderWatchPicker();analyzeAll();
-});
-$('wlSearch')?.addEventListener('input',renderWatchPicker);
-$('wlAddLev')?.addEventListener('click',()=>{ST.filter(s=>s.kind==='etf_lev').forEach(s=>pick.add(s.code));watchSave();renderWatchPicker();updateCfgChips();analyzeAll();});
-$('wlAddGold')?.addEventListener('click',()=>{ST.filter(s=>s.kind==='etf_gold').forEach(s=>pick.add(s.code));watchSave();renderWatchPicker();updateCfgChips();analyzeAll();});
-$('wlAddTop')?.addEventListener('click',()=>{ST.filter(s=>s.kind==='stock').sort((a,b)=>b.val-a.val).slice(0,20).forEach(s=>pick.add(s.code));watchSave();renderWatchPicker();updateCfgChips();analyzeAll();});
-$('wlClrAll')?.addEventListener('click',()=>{pick.clear();watchSave();renderWatchPicker();updateCfgChips();analyzeAll();});
-$('accWatch')?.addEventListener('toggle',()=>{if($('accWatch').open)renderWatchPicker();});
-$('cfgOpenAll')?.addEventListener('click',()=>document.querySelectorAll('#tp-cfg details.cfg-acc').forEach(d=>d.open=true));
-$('cfgCloseAll')?.addEventListener('click',()=>document.querySelectorAll('#tp-cfg details.cfg-acc').forEach(d=>d.open=false));
-setTimeout(()=>{updateCfgChips();renderWatchPicker();},0);
-
-/* ---------- انتقال یک‌کلیکی به IBTrader ---------- */
-function openIB(sym){
-  if(sym&&navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(sym).then(()=>{
-      toast('📋 نماد «'+sym+'» کپی شد','در کادر جستجوی کارگزاری IBTrader کلید Ctrl+V را بزن.','long',true);
-    }).catch(()=>{});
-  }
-  window.open(IB_URL,'golix_ibtrader');
-}
-
-/* ---------- زمان تهران و وضعیت بازار ---------- */
-function tehran(){
-  const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'});
-  const p={};f.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
-  return{ymd:+(p.year+p.month+p.day),h:(+p.hour)%24,m:+p.minute,wd:p.weekday};
-}
-function marketState(){
-  const t=tehran(),open=['Sat','Sun','Mon','Tue','Wed'].includes(t.wd),mm=t.h*60+t.m;
-  if(!open)return{k:'closed',txt:'تعطیل',t,frac:1};
-  if(mm>=510&&mm<540)return{k:'pre',txt:'پیش‌گشایش',t,frac:.12};
-  if(mm>=540&&mm<=750)return{k:'open',txt:'باز',t,frac:clamp((mm-540)/210,.08,1)};
-  return{k:'closed',txt:mm<510?'قبل از بازار':'بسته',t,frac:1};
-}
-const jdate=ymd=>{
-  const y=Math.floor(ymd/10000),m=Math.floor(ymd/100)%100,d=ymd%100;
-  return new Date(Date.UTC(y,m-1,d,12)).toLocaleDateString('fa-IR-u-ca-persian',{timeZone:'UTC',month:'short',day:'numeric'});
+// ============================================================
+// GOLIX · Worker پراکسی بورس + موتور داده جهانی و اخبار IMRI (نسخه ۴)
+// مسیرها: /mw /clients /hist /bestlimits /overview /iran /global /news /diag /ping
+// ============================================================
+const JSON_HOSTS = ['https://cdn.tsetmc.com/api', 'https://cdn2.tsetmc.com/api', 'https://cdn4.tsetmc.com/api'];
+const LEGACY_HOSTS = ['https://old.tsetmc.com', 'http://old.tsetmc.com', 'https://www.tsetmc.com'];
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+const MW_QS_BL =
+  'market=0&industrialGroup=&paperTypes%5B0%5D=1&paperTypes%5B1%5D=2&paperTypes%5B2%5D=3&paperTypes%5B3%5D=4' +
+  '&paperTypes%5B4%5D=5&paperTypes%5B5%5D=6&paperTypes%5B6%5D=7&paperTypes%5B7%5D=8&paperTypes%5B8%5D=9' +
+  '&showTraded=false&withBestLimits=true&hEven=0&RefID=0';
+const MW_QS_NOBL = MW_QS_BL.replace('withBestLimits=true', 'withBestLimits=false');
+const HDR = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  Accept: 'application/json, text/plain, */*',
+  'Accept-Language': 'fa-IR,fa;q=0.9,en-US;q=0.8,en;q=0.7',
+  Referer: 'https://main.tsetmc.com/',
+  Origin: 'https://main.tsetmc.com',
 };
 
-/* ---------- شبکه ---------- */
-const MWQS='market=0&industrialGroup=&paperTypes%5B0%5D=1&paperTypes%5B1%5D=2&paperTypes%5B2%5D=3&paperTypes%5B3%5D=4&paperTypes%5B4%5D=5&paperTypes%5B5%5D=6&paperTypes%5B6%5D=7&paperTypes%5B7%5D=8&paperTypes%5B8%5D=9&showTraded=false&withBestLimits=true&hEven=0&RefID=0';
-function apiUrl(kind,arg){
-  const px=(CFG.proxy||'').trim().replace(/\/+$/,''),B='https://cdn.tsetmc.com/api';
-  if(px){
-    if(kind==='mw')return px+'/mw';
-    if(kind==='map')return px+'/mw';
-    if(kind==='cl')return px+'/clients';
-    if(kind==='ov')return px+'/overview';
-    if(kind==='ir')return px+'/iran';
-    if(kind==='bl')return px+'/bestlimits?code='+arg;
-    return px+'/hist?code='+arg+'&n=160';
+const ONL = new Map();
+let LAST_MW = null, LAST_CL = null, GLOBAL_CACHE = null, NEWS_CACHE = null, IRAN_CACHE = null;
+const HIST_CACHE = new Map();
+
+const json = (o, status = 200, ttl = 5) =>
+  new Response(JSON.stringify(o), {
+    status,
+    headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=' + ttl },
+  });
+
+const rowsOf = (d) => (d && (d.marketwatch || d.marketWatch)) || (Array.isArray(d) ? d : []);
+const clOf = (d) => (d && (d.clientTypeAllDto || d.clientType || d.clientTypeAll)) || (Array.isArray(d) ? d : []);
+const isBlocked = (txt) => !txt || /مسدود|دسترسی شما|General Error|<!doctype|<html/i.test(txt.slice(0, 400));
+
+async function fetchText(url, ttl, timeoutMs = 9500, headers = HDR) {
+  const ctl = new AbortController();
+  const tm = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, { headers, signal: ctl.signal, cf: { cacheTtl: ttl, cacheEverything: ttl > 0 } });
+    return { ok: r.ok, status: r.status, txt: await r.text() };
+  } finally {
+    clearTimeout(tm);
   }
-  if(kind==='mw')return B+'/ClosingPrice/GetMarketWatch?'+MWQS;
-  if(kind==='map')return B+'/ClosingPrice/GetMarketMap?market=0&size=1360&sector=0&typeSelected=1&hEven=0';
-  if(kind==='cl')return B+'/ClientType/GetClientTypeAll';
-  if(kind==='ov')return B+'/MarketData/GetMarketOverview/1';
-  if(kind==='bl')return B+'/BestLimits/'+arg;
-  return B+'/ClosingPrice/GetClosingPriceDailyList/'+arg+'/160';
-}
-async function J(u,retries=1){
-  let err;
-  for(let k=0;k<=retries;k++){
-    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
-    try{
-      const r=await fetch(u,{signal:ctl.signal});
-      if(!r.ok)throw new Error('HTTP '+r.status);
-      const d=await r.json();
-      if(d&&d.error)throw new Error(d.error);
-      return d;
-    }catch(e){err=e}finally{clearTimeout(tm)}
-    if(k<retries)await new Promise(r=>setTimeout(r,450));
-  }
-  throw err&&err.message==='Failed to fetch'?new Error('اتصال به سرور ممکن نشد؛ آدرس Worker را در تب تنظیمات بررسی کن.'):err;
 }
 
-/* ---------- داده نمایشی (سهام + اهرمی + طلا برای تست خارج از ساعت بازار) ---------- */
-const DEMO_ITEMS=[
-  {s:'اهرم',n:'صندوق اهرمی کاریزما',k:'etf_lev'},{s:'شتاب',n:'صندوق اهرمی آگاه',k:'etf_lev'},
-  {s:'عیار',n:'صندوق پشتوانه طلا مفید',k:'etf_gold'},{s:'کهربا',n:'صندوق پشتوانه طلا کاریزما',k:'etf_gold'},
-  {s:'فولاد',n:'فولاد مبارکه اصفهان',k:'stock'},{s:'فملی',n:'ملی صنایع مس ایران',k:'stock'},
-  {s:'شپنا',n:'پالایش نفت اصفهان',k:'stock'},{s:'وبملت',n:'بانک ملت',k:'stock'},
-  {s:'خودرو',n:'ایران خودرو',k:'stock'},{s:'خساپا',n:'سایپا',k:'stock'},
-  {s:'وتجارت',n:'بانک تجارت',k:'stock'},{s:'شبندر',n:'پالایش نفت بندرعباس',k:'stock'},
-  {s:'فارس',n:'صنایع پتروشیمی خلیج فارس',k:'stock'},{s:'کگل',n:'معدنی و صنعتی گل گهر',k:'stock'},
-  {s:'نوری',n:'پتروشیمی نوری',k:'stock'},{s:'شستا',n:'سرمایه‌گذاری تامین اجتماعی',k:'stock'},
-  {s:'تاپیکو',n:'سرمایه‌گذاری نفت و گاز',k:'stock'},{s:'حکشتی',n:'کشتیرانی ج.ا.ا',k:'stock'},
-  {s:'کچاد',n:'معدنی و صنعتی چادرملو',k:'stock'},{s:'ذوب',n:'ذوب آهن اصفهان',k:'stock'},
-  {s:'موج',n:'صندوق اهرمی مفید',k:'etf_lev'},{s:'طلا',n:'صندوق پشتوانه طلا لوتوس',k:'etf_gold'},
-];
-function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-let DEMO=null;
-function demoBuild(){
-  const ts=tehran(),out={mw:[],cl:{},hist:{},bl:[]};
-  DEMO_ITEMS.forEach((it,i)=>{
-    const R=rng(2200+i*97),code=String(910000+i),base=it.k==='etf_gold'?380000:it.k==='etf_lev'?28000:2500+Math.floor(R()*18000);
-    const lim=it.k==='etf_lev'?.06:.03;
-    const bull=i===0||i===2||i===4||i===5,bear=i===8||i===9||i===10;
-    let p=base,rows=[],d=new Date(Date.UTC(Math.floor(ts.ymd/10000),Math.floor(ts.ymd/100)%100-1,ts.ymd%100,12));
-    const N=120,days=[];
-    while(days.length<N){d=new Date(d.getTime()-864e5);const w=d.getUTCDay();if(w!==4&&w!==5)days.unshift(+d.toISOString().slice(0,10).replace(/-/g,''))}
-    days.forEach((dd,k)=>{
-      let drift=bull?(k<N-8?.0016:(k<N-3?-.004:.007)):bear?(k<N-6?-.0012:(k<N-3?.005:-.009)):(R()-.5)*.002;
-      const r=clamp(drift+(R()-.5)*lim,-lim,lim);
-      const o=p*(1+(R()-.5)*.008),c=p*(1+r),h=Math.max(o,c)*(1+R()*.009),l=Math.min(o,c)*(1-R()*.009);
-      const v=Math.floor((1.8e6+R()*2.6e6)*((bull||bear)&&k>=N-2?2.1:1));
-      rows.push({d:dd,o:Math.round(o),h:Math.round(h),l:Math.round(l),c:Math.round(c),v});p=c;
+async function upJson(path, ttl, log, check) {
+  let last = new Error('بدون پاسخ از سرور بورس');
+  for (const base of JSON_HOSTS) {
+    const host = new URL(base).host;
+    try {
+      const { ok, status, txt } = await fetchText(base + path, ttl);
+      if (log) log.push({ host, path: path.split('?')[0], status, len: txt.length });
+      if (!ok) throw new Error('HTTP ' + status);
+      if (isBlocked(txt)) throw new Error('پاسخ مسدودسازی یا غیر JSON از TSETMC');
+      const d = JSON.parse(txt);
+      if (check && !check(d)) throw new Error('پاسخ خالی یا فاقد ردیف');
+      return { d, host };
+    } catch (e) {
+      last = e;
+      if (log) log.push({ host, error: String((e && e.message) || e) });
+    }
+  }
+  throw last;
+}
+
+function parseLegacyMW(txt) {
+  const parts = String(txt || '').split('@');
+  if (parts.length < 3) return null;
+  const marketwatch = [];
+  for (const row of parts[2].split(';')) {
+    const f = row.split(',');
+    if (f.length < 20) continue;
+    const insCode = f[0].trim();
+    if (!/^\d{6,}$/.test(insCode)) continue;
+    marketwatch.push({
+      insCode, isin: f[1] || '', lVal18AFC: (f[2] || '').trim(), lVal30: (f[3] || '').trim(),
+      hEven: +f[4] || 0, priceFirst: +f[5] || 0, pClosing: +f[6] || 0, pDrCotVal: +f[7] || 0,
+      zTotTran: +f[8] || 0, qTotTran5J: +f[9] || 0, qTotCap: +f[10] || 0, priceMin: +f[11] || 0,
+      priceMax: +f[12] || 0, priceYesterday: +f[13] || 0, eps: +f[14] || 0, bVol: +f[15] || 0,
+      cSecVal: (f[18] || '').trim(), psGelStaMax: +f[19] || 0, psGelStaMin: +f[20] || 0, zTitad: +f[21] || 0, flow: +f[22] || 0,
     });
-    out.hist[code]=rows;
-    const yest=rows[rows.length-1].c;
-    const j=bull?(lim*.58):bear?(-lim*.65):(R()-.48)*lim;
-    const last=Math.round(yest*(1+clamp(j,-lim*.9,lim*.85)));
-    const close=Math.round(yest*(1+clamp(j*(bull?.45:bear?.4:.7),-lim*.8,lim*.8)));
-    const vol=Math.floor((3e6+R()*4e6)*(bull||bear?2.2:1)),val=vol*((last+yest)/2);
-    out.mw.push({
-      insCode:code,lVal18AFC:it.s,lVal30:it.n,priceYesterday:yest,priceFirst:Math.round(yest*(1+(R()-.5)*.006)),
-      priceMax:Math.round(Math.max(last,yest)*1.007),priceMin:Math.round(Math.min(last,yest)*.993),
-      pDrCotVal:last,pClosing:close,zTotTran:Math.floor(1400+R()*5000),qTotTran5J:vol,qTotCap:val,
-      psGelStaMax:Math.round(yest*(1+lim)),psGelStaMin:Math.round(yest*(1-lim)),bVol:it.k==='stock'?Math.floor(vol*.6):1,flow:1
-    });
-    for(let lv=1;lv<=5;lv++){
-      out.bl.push({
-        insCode:code,number:lv,
-        pMeDem:last-lv*Math.max(1,Math.round(last*.0008)),qTitMeDem:Math.floor((bull?2.4:bear?.32:.9+R())*5e5/lv),zOrdMeDem:Math.floor(10+R()*40),
-        pMeOf:last+lv*Math.max(1,Math.round(last*.0008)),qTitMeOf:Math.floor((bear?2.5:bull?.42:.9+R())*5e5/lv),zOrdMeOf:Math.floor(10+R()*40)
+  }
+  const bestLimits = [];
+  if (parts[3]) {
+    for (const row of parts[3].split(';')) {
+      const f = row.split(',');
+      if (f.length < 8) continue;
+      bestLimits.push({
+        insCode: f[0].trim(), number: +f[1] || 0, zOrdMeOf: +f[2] || 0, zOrdMeDem: +f[3] || 0,
+        pMeDem: +f[4] || 0, pMeOf: +f[5] || 0, qTitMeDem: +f[6] || 0, qTitMeOf: +f[7] || 0,
       });
     }
-    const pw=bull?2.5:bear?.45:.75+R()*1.0,bn=Math.floor(180+R()*520),sn=Math.floor(240+R()*550),sh=.45+R()*.25;
-    out.cl[code]={
-      insCode:code,buy_CountI:Math.floor(bn*(pw>1?.68:1.35)),sell_CountI:sn,buy_CountN:5,sell_CountN:5,
-      buy_I_Volume:vol*sh*(bull?1.32:bear?.68:1),sell_I_Volume:vol*sh*(bear?1.35:bull?.68:1),
-      buy_N_Volume:vol*(1-sh),sell_N_Volume:vol*(1-sh)
-    };
-  });
-  return out;
-}
-function demoJitter(){
-  if(!DEMO)DEMO=demoBuild();
-  DEMO.mw.forEach((r,i)=>{
-    const bull=i===0||i===2||i===4||i===5,bear=i===8||i===9||i===10;
-    const s=Math.max(1,r.priceYesterday*.0007),drift=bull?.26:bear?-.25:0;
-    const np=clamp(r.pDrCotVal+Math.round((Math.random()-.5+drift)*s*2),r.psGelStaMin,r.psGelStaMax);
-    r.pDrCotVal=np;r.priceMax=Math.max(r.priceMax,np);r.priceMin=Math.min(r.priceMin,np);
-    r.qTotTran5J+=Math.floor(22000+Math.random()*45000);r.qTotCap=r.qTotTran5J*((r.pDrCotVal+r.pClosing)/2);
-  });
-}
-
-/* ---------- پارس TSETMC با تفکیک سهام / صندوق اهرمی / صندوق طلا ---------- */
-let ST=[],HIST={},RES=[],CLI={},lastCl=0,MK={},OV=null,IR=null,PST={rows:0};
-const TICKS={},CONFIRM={};
-const OB_W=[0,1,0.78,0.58,0.42,0.3];
-const EXCLUDE_RE=/درآمد ثابت|حق.?\s*تقدم|اوراق|اختیار|مرابحه|اجاره|سلف|گام|مشارکت|خزانه|تسهیلات|آتی|سپرده|گواهی|تبعی|پیمان|تضمین/;
-const GOLD_SYMS=new Set(['طلا','عیار','کهربا','لوتوس','گوهر','مثقال','زرفام','آلتون','نفیس','گنج','جواهر','ناب','کیمیا','تابش','رز']);
-const LEV_SYMS=new Set(['اهرم','شتاب','موج','توان','نارنج','بیدار','جهش','دوایکس','اهرمی']);
-
-function classifyAsset(sym,name){
-  if(!sym||EXCLUDE_RE.test(name)||(/ح$/.test(sym)&&name.includes('حق')))return null;
-  if(GOLD_SYMS.has(sym)||(/پشتوانه طلا|سکه طلا/.test(name)&&/صندوق/.test(name)))return'etf_gold';
-  if(LEV_SYMS.has(sym)||(/اهرمی/.test(name)&&/صندوق/.test(name)))return'etf_lev';
-  if(/صندوق/.test(name)||/\d/.test(sym))return null;
-  return'stock';
-}
-const feePctOf=S=>S.kind==='stock'?CFG.feeStock:CFG.feeEtf;
-const kindLbl=k=>k==='etf_lev'?'اهرمی':k==='etf_gold'?'طلا':'سهام';
-
-function pickRows(d){
-  if(Array.isArray(d))return d;if(!d||typeof d!=='object')return[];
-  for(const k of['marketwatch','marketWatch','marketMap','data','result','items'])if(Array.isArray(d[k]))return d[k];
-  for(const k in d)if(Array.isArray(d[k])&&d[k].length)return d[k];
-  return[];
-}
-
-function parseMW(d){
-  const rows=pickRows(d);
-  PST={rows:rows.length};
-  const blMap={};
-  const blList=(d&&(d.bestLimits||d.bestLimit))||[];
-  for(let i=0;i<blList.length;i++){
-    const b=blList[i],c=String(b.insCode||'');
-    if(!c)continue;
-    (blMap[c]||(blMap[c]=[])).push(b);
   }
-  const out=[];
-  for(let i=0;i<rows.length;i++){
-    const r=rows[i],code=String(r.insCode||'').trim();
-    if(!code)continue;
-    const sym=normFa(r.lVal18AFC||r.lva||r.symbol||''),name=normFa(r.lVal30||r.lvc||'');
-    const kind=classifyAsset(sym,name);
-    if(!kind)continue;
-    const last=num(r.pDrCotVal)||num(r.pdv)||num(r.pClosing)||num(r.pcl);
-    const close=num(r.pClosing)||num(r.pcl)||last;
-    const pCh=num(r.percent)||num(r.priceChangePercent);
-    let yest=num(r.priceYesterday)||num(r.py)||num(r.pReferenceVal);
-    if(!(yest>0)&&last>0)yest=(pCh>-90&&pCh<90)?Math.round(last/(1+pCh/100)):close;
-    if(!(last>0&&yest>0))continue;
-    const maxL=num(r.psGelStaMax)||num(r.pMax)||Math.round(yest*(kind==='etf_lev'?1.06:1.03));
-    const minL=num(r.psGelStaMin)||num(r.pMin)||Math.round(yest*(kind==='etf_lev'?.94:.97));
-    const blSrc=(Array.isArray(r.blDs)&&r.blDs.length)
-      ? r.blDs.map((b,j)=>({number:+b.n||j+1,pMeDem:num(b.pmd),qTitMeDem:num(b.qmd),zOrdMeDem:num(b.zmd),pMeOf:num(b.pmo),qTitMeOf:num(b.qmo),zOrdMeOf:num(b.zmo)}))
-      : (blMap[code]||[]);
-    const blRows=blSrc.slice().sort((a,b)=>(+a.number||0)-(+b.number||0));
-    let b1={},obBuyVal=0,obSellVal=0;
-    for(let j=0;j<blRows.length;j++){
-      const b=blRows[j],lv=+b.number||1;
-      if(lv===1)b1=b;
-      const w=OB_W[lv]||.25;
-      obBuyVal+=num(b.pMeDem)*num(b.qTitMeDem)*w;
-      obSellVal+=num(b.pMeOf)*num(b.qTitMeOf)*w;
+  return marketwatch.length ? { marketwatch, bestLimits, source: 'legacy-init' } : null;
+}
+
+function parseLegacyCL(txt) {
+  const clientTypeAllDto = [];
+  for (const row of String(txt || '').split(';')) {
+    const f = row.split(',');
+    if (f.length < 9) continue;
+    const insCode = f[0].trim();
+    if (!/^\d{6,}$/.test(insCode)) continue;
+    clientTypeAllDto.push({
+      insCode, buy_CountI: +f[1] || 0, buy_CountN: +f[2] || 0, buy_I_Volume: +f[3] || 0, buy_N_Volume: +f[4] || 0,
+      sell_CountI: +f[5] || 0, sell_CountN: +f[6] || 0, sell_I_Volume: +f[7] || 0, sell_N_Volume: +f[8] || 0,
+    });
+  }
+  return clientTypeAllDto.length ? { clientTypeAllDto, source: 'legacy-cl' } : null;
+}
+
+function parseLegacyHist(txt) {
+  const closingPriceDaily = [];
+  for (const row of String(txt || '').split(';')) {
+    const f = row.split(',');
+    if (f.length < 6) continue;
+    const dEven = +f[0] || 0;
+    if (dEven < 20000101) continue;
+    closingPriceDaily.push({
+      dEven, priceMax: +f[1] || 0, priceMin: +f[2] || 0, priceFirst: +f[3] || 0,
+      pClosing: +f[4] || 0, qTotTran5J: +f[5] || 0, pDrCotVal: +f[6] || +f[4] || 0,
+    });
+  }
+  return closingPriceDaily.length ? { closingPriceDaily, source: 'legacy-hist' } : null;
+}
+
+async function upLegacy(path, parser, ttl, log) {
+  let last = new Error('پاسخی از سرور کلاسیک TSETMC دریافت نشد');
+  for (const base of LEGACY_HOSTS) {
+    const host = new URL(base).host;
+    try {
+      const { ok, status, txt } = await fetchText(base + path, ttl, 11000);
+      if (log) log.push({ host: host + ' (legacy)', status, len: txt.length });
+      if (!ok || isBlocked(txt)) throw new Error('HTTP ' + status);
+      const parsed = parser(txt);
+      if (!parsed) throw new Error('ساختار خالی');
+      return { d: parsed, host };
+    } catch (e) {
+      last = e;
+      if (log) log.push({ host: host + ' (legacy)', error: String((e && e.message) || e) });
     }
-    const vol=num(r.qTotTran5J)||num(r.qtj),val=num(r.qTotCap)||num(r.qtc),bVol=num(r.bVol)||num(r.bv);
-    const S={
-      code,sym,name,kind,last,close,yest,
-      open:num(r.priceFirst)||num(r.pf)||yest,
-      hi:num(r.priceMax)||num(r.pmx)||last,
-      lo:num(r.priceMin)||num(r.pmn)||last,
-      vol,val,cnt:num(r.zTotTran)||num(r.ztt),bVol,maxL,minL,
-      bd:{p:num(b1.pMeDem),q:num(b1.qTitMeDem),n:num(b1.zOrdMeDem)},
-      bs:{p:num(b1.pMeOf),q:num(b1.qTitMeOf),n:num(b1.zOrdMeOf)},
-      hasBL:blRows.length>0&&(num(b1.pMeDem)>0||num(b1.pMeOf)>0),
-      bl5:blRows.slice(0,5),obBuyVal,obSellVal,
-      obRatio:(obBuyVal+obSellVal)>0?obBuyVal/(obBuyVal+obSellVal):.5,
-    };
-    S.pct=(last/yest-1)*100;
-    S.closePct=(close/yest-1)*100;
-    S.gapPct=close>0?(last/close-1)*100:0;
-    S.limPct=Math.max(.02,(maxL/yest)-1);
-    S.bVolRatio=(kind==='stock'&&bVol>1)?vol/bVol:null;
-    S.buyQ=S.hasBL&&S.bd.p>=maxL*.9995&&S.bs.q===0&&S.bd.q>0;
-    S.sellQ=S.hasBL&&S.bs.p<=minL*1.0005&&S.bd.q===0&&S.bs.q>0;
-    S.nearMax=last>=maxL*.994;
-    S.nearMin=last<=minL*1.006;
-    out.push(S);
   }
-  return out;
+  throw last;
 }
 
-function parseCL(d){
-  const rows=(d&&(d.clientTypeAllDto||d.clientType||d.clientTypeAll))||(Array.isArray(d)?d:[]);
-  const m={};
-  for(let i=0;i<rows.length;i++){
-    const r=rows[i],c=String(r.insCode||'');if(!c)continue;
-    m[c]={
-      bi:num(r.buy_CountI??r.buyCountI),si:num(r.sell_CountI??r.sellCountI),
-      bIv:num(r.buy_I_Volume??r.buyIVolume),sIv:num(r.sell_I_Volume??r.sellIVolume),
-    };
-  }
-  return m;
-}
-
-function flow(S){
-  const c=CLI[S.code];if(!c||!(S.vol>0)||!(S.val>0))return null;
-  const vw=S.val/S.vol,bv=c.bIv*vw,sv=c.sIv*vw;
-  const pb=c.bi>0?bv/c.bi:0,ps=c.si>0?sv/c.si:0;
-  return{net:bv-sv,power:ps>0?pb/ps:(pb>0?9:0),perBuy:pb,perSell:ps,netShare:S.val>0?(bv-sv)/S.val:0};
-}
-
-function parseHist(d){
-  const a=(d&&(d.closingPriceDaily||d.closingPriceDailyList))||(Array.isArray(d)?d:[]);
-  return a.map(r=>({d:num(r.dEven),o:num(r.priceFirst),h:num(r.priceMax),l:num(r.priceMin),c:num(r.pClosing)||num(r.pDrCotVal),v:num(r.qTotTran5J)}))
-    .filter(r=>r.d&&r.c>0&&r.v>0&&r.h>0&&r.l>0).sort((x,y)=>x.d-y.d);
-}
-
-/* ---------- ردیابی لحظه‌ای تیک‌ها ---------- */
-function recordTicks(){
-  const now=Date.now();
-  for(let i=0;i<ST.length;i++){
-    const S=ST[i],F=flow(S);
-    const arr=TICKS[S.code]||(TICKS[S.code]=[]);
-    arr.push({t:now,last:S.last,vol:S.vol,net:F?F.net:0,power:F?F.power:1,buyQ:S.buyQ,sellQ:S.sellQ});
-    if(arr.length>24)arr.shift();
+async function getMarketWatch(qs, log) {
+  try { return await upJson('/ClosingPrice/GetMarketWatch?' + (qs || MW_QS_BL), 4, log, (x) => rowsOf(x).length > 50); }
+  catch (e1) {
+    try { return await upLegacy('/tsev2/data/MarketWatchInit.aspx?h=0&r=0', parseLegacyMW, 4, log); }
+    catch (e2) { return await upJson('/ClosingPrice/GetMarketWatch?' + MW_QS_NOBL, 4, log, (x) => rowsOf(x).length > 50); }
   }
 }
-function tickDelta(S){
-  const arr=TICKS[S.code];if(!arr||arr.length<2)return null;
-  const cur=arr[arr.length-1],prev=arr[Math.max(0,arr.length-6)];
-  return{
-    dPricePct:prev.last>0?(cur.last/prev.last-1)*100:0,
-    dNet:cur.net-prev.net,dPower:cur.power-prev.power,
-    brokeSellQ:prev.sellQ&&!cur.sellQ,brokeBuyQ:prev.buyQ&&!cur.buyQ,
+
+async function getClients(log) {
+  try { return await upJson('/ClientType/GetClientTypeAll', 10, log, (x) => clOf(x).length > 20); }
+  catch (e) { return await upLegacy('/tsev2/data/ClientTypeAll.aspx', parseLegacyCL, 10, log); }
+}
+
+async function getHistory(code, n, log) {
+  const key = code + ':' + n, cached = HIST_CACHE.get(key);
+  if (cached && Date.now() - cached.t < 15 * 60000) return { d: cached.d, host: 'cache' };
+  let res;
+  try {
+    res = await upJson('/ClosingPrice/GetClosingPriceDailyList/' + code + '/' + n, 600, log, (x) => {
+      const a = x && (x.closingPriceDaily || x.closingPriceDailyList);
+      return Array.isArray(a) && a.length > 0;
+    });
+  } catch (e) {
+    res = await upLegacy('/tsev2/chart/data/Financial.aspx?i=' + code + '&t=ph&a=1', parseLegacyHist, 600, log);
+  }
+  if (HIST_CACHE.size > 320) HIST_CACHE.delete(HIST_CACHE.keys().next().value);
+  HIST_CACHE.set(key, { t: Date.now(), d: res.d });
+  return res;
+}
+
+/* ---------- IMRI: داده‌های جهانی (نفت، طلا، مس، DXY، اوراق ۱۰ساله آمریکا، S&P، VIX) ---------- */
+const GLOBAL_SYMS = [
+  { key: 'brent', sym: 'BZ=F', label: 'نفت برنت' },
+  { key: 'gold', sym: 'GC=F', label: 'انس طلا' },
+  { key: 'copper', sym: 'HG=F', label: 'مس جهانی' },
+  { key: 'dxy', sym: 'DX-Y.NYB', label: 'شاخص دلار (DXY)' },
+  { key: 'us10y', sym: '^TNX', label: 'اوراق ۱۰ساله آمریکا' },
+  { key: 'spx', sym: '^GSPC', label: 'S&P 500' },
+  { key: 'vix', sym: '^VIX', label: 'شاخص ترس (VIX)' },
+];
+
+async function fetchYahoo(item) {
+  const u = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(item.sym) + '?range=1mo&interval=1d';
+  const { ok, txt } = await fetchText(u, 600, 7500, { 'User-Agent': HDR['User-Agent'], Accept: 'application/json' });
+  if (!ok) throw new Error('yahoo ' + item.key);
+  const j = JSON.parse(txt);
+  const res = j && j.chart && j.chart.result && j.chart.result[0];
+  const closes = ((res && res.indicators && res.indicators.quote && res.indicators.quote[0] && res.indicators.quote[0].close) || []).filter((x) => Number.isFinite(x));
+  if (closes.length < 2) throw new Error('empty ' + item.key);
+  const last = closes[closes.length - 1], prev = closes[closes.length - 2];
+  const p5 = closes[Math.max(0, closes.length - 6)];
+  const ma20 = closes.slice(-20).reduce((s, x) => s + x, 0) / Math.min(20, closes.length);
+  return {
+    key: item.key, label: item.label, price: +last.toFixed(3),
+    chg1d: +(((last / prev) - 1) * 100).toFixed(2),
+    chg5d: +(((last / p5) - 1) * 100).toFixed(2),
+    ma20Dist: +(((last / ma20) - 1) * 100).toFixed(2),
+    ts: (res.meta && res.meta.regularMarketTime ? res.meta.regularMarketTime * 1000 : Date.now()),
   };
 }
 
-/* ---------- اندیکاتورها ---------- */
-const sma=(a,p)=>a.length<p?null:a.slice(-p).reduce((s,x)=>s+x,0)/p;
-function emaArr(a,p){const k=2/(p+1);let e=a[0];const o=[e];for(let i=1;i<a.length;i++){e=a[i]*k+e*(1-k);o.push(e)}return o}
-function rsi(c,p=14){
-  if(c.length<p+1)return null;
-  let g=0,l=0;for(let i=1;i<=p;i++){const d=c[i]-c[i-1];d>=0?g+=d:l-=d}
-  g/=p;l/=p;for(let i=p+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p}
-  return l===0?(g===0?50:100):100-100/(1+g/l);
-}
-function atr(H,p=14){
-  if(H.length<p+1)return null;let a=0;
-  for(let i=1;i<H.length;i++){const tr=Math.max(H[i].h-H[i].l,Math.abs(H[i].h-H[i-1].c),Math.abs(H[i].l-H[i-1].c));a=i<=p?a+tr/p:(a*(p-1)+tr)/p}
-  return a;
-}
-function macdHist(c){if(c.length<35)return null;const e12=emaArr(c,12),e26=emaArr(c,26),m=e12.map((v,i)=>v-e26[i]),s=emaArr(m,9),n=m.length;return{h:m[n-1]-s[n-1],hp:m[n-2]-s[n-2]}}
-function histFor(S){
-  const h=HIST[S.code];if(!h||!h.rows.length)return null;
-  const today=tehran().ymd,rows=h.rows.filter(r=>r.d<today);
-  rows.push({d:today,o:S.open||S.yest,h:S.hi,l:S.lo,c:S.last,v:S.vol});
-  return rows;
+async function getGlobal() {
+  if (GLOBAL_CACHE && Date.now() - GLOBAL_CACHE.t < 15 * 60000) return GLOBAL_CACHE.d;
+  const settled = await Promise.allSettled(GLOBAL_SYMS.map(fetchYahoo));
+  const metrics = {};
+  let okCount = 0;
+  settled.forEach((r, i) => {
+    const k = GLOBAL_SYMS[i].key;
+    if (r.status === 'fulfilled') { metrics[k] = r.value; okCount++; }
+    else metrics[k] = null;
+  });
+  const d = { ok: okCount > 0, updatedAt: Date.now(), dq: { okCount, total: GLOBAL_SYMS.length, source: 'Yahoo Finance' }, metrics };
+  if (okCount > 0) GLOBAL_CACHE = { t: Date.now(), d };
+  return d;
 }
 
-/* ---------- کنترل ریسک (مثل GOLBIT) ---------- */
-let JR=(()=>{try{return JSON.parse(ls.get('gxjr'))||[]}catch(e){return[]}})();
-const saveJ=()=>ls.set('gxjr',JSON.stringify(JR.slice(-200)));
-function riskState(){
-  const today=tehran().ymd,open=JR.filter(e=>e.status==='open');
-  const closed=JR.filter(e=>e.status==='win'||e.status==='loss');
-  const todayR=closed.filter(e=>e.closeDay===today).reduce((s,e)=>s+(e.r||0),0);
-  let streak=0;for(let i=closed.length-1;i>=0;i--){if(closed[i].status==='loss')streak++;else break}
-  const reasons=[];
-  if(open.length>=3)reasons.push('سقف معاملات باز (۳ معامله)');
-  if(todayR<=-3)reasons.push('سقف زیان روزانه (-3R)');
-  if(streak>=3)reasons.push('۳ ضرر پیاپی');
-  return{openCnt:open.length,todayR,streak,locked:reasons.length>0,reasons};
+/* ---------- IMRI: جمع‌آوری و طبقه‌بندی ساختاریافته اخبار سیاسی و اقتصادی ---------- */
+const NEWS_FEEDS = [
+  { id: 'gn_intl', lang: 'en', url: 'https://news.google.com/rss/search?q=(Iran+sanctions+OR+Iran+Israel+OR+Iran+oil+OR+Iran+nuclear+talks)+when:7d&hl=en-US&gl=US&ceid=US:en' },
+  { id: 'gn_fa_macro', lang: 'fa', url: 'https://news.google.com/rss/search?q=(%D8%A8%D9%88%D8%B1%D8%B3+%D8%AA%D9%87%D8%B1%D8%A7%D9%86+OR+%D9%86%D8%B1%D8%AE+%D8%A8%D9%87%D8%B1%D9%87+OR+%D8%A7%D8%AE%D8%B2%D8%A7+OR+%D8%AE%D9%88%D8%B1%D8%A7%DA%A9+%D9%BE%D8%AA%D8%B1%D9%88%D8%B4%DB%8C%D9%85%DB%8C+OR+%D8%AA%D8%AD%D8%B1%DB%8C%D9%85)+when:7d&hl=fa&gl=IR&ceid=IR:fa' },
+  { id: 'gn_fa_geo', lang: 'fa', url: 'https://news.google.com/rss/search?q=(%D9%85%D8%B0%D8%A7%DA%A9%D8%B1%D8%A7%D8%AA+%D8%A7%DB%8C%D8%B1%D8%A7%D9%86+%D8%A2%D9%85%D8%B1%DB%8C%DA%A9%D8%A7+OR+%D8%A7%DB%8C%D8%B1%D8%A7%D9%86+%D8%A7%D8%B3%D8%B1%D8%A7%D8%A6%DB%8C%D9%84+OR+%D8%B5%D8%A7%D8%AF%D8%B1%D8%A7%D8%AA+%D9%86%D9%81%D8%AA+%D8%A7%DB%8C%D8%B1%D8%A7%D9%86)+when:7d&hl=fa&gl=IR&ceid=IR:fa' },
+];
+const TRUSTED_SRC = /reuters|associated press|ap news|bloomberg|financial times|wall street journal|bbc|al jazeera|دنیای اقتصاد|اکوایران|ایرنا|ایسنا|تسنیم|فارس|مهر|سنا|کدال/i;
+const RUMOR_RE = /شایعه|گمانه‌زنی|احتمالاً|شنیده|منبع آگاه|rumor|reportedly|may consider|could|speculat|alleged/i;
+const ANALYSIS_RE = /تحلیل|بررسی|کارشناس|چشم‌انداز|سناریو|opinion|analysis|editorial|outlook|forecast/i;
+const RISK_UP_RE = /تحریم جدید|تشدید تحریم|حمله|درگیری|موشک|تنش|اسنپ‌بک|جنگ|افزایش نرخ بهره|گواهی سپرده|افزایش نرخ خوراک|قطع گاز|قطع برق|قیمت‌گذاری دستوری|sanction|strike|attack|escalat|snapback|military|war|tariff|ban|embargo/i;
+const RISK_DN_RE = /توافق|آتش‌بس|کاهش تنش|رفع تحریم|مذاکره مثبت|کاهش نرخ بهره|حمایت از بورس|حذف قیمت‌گذاری|deal|ceasefire|de-escalat|easing|talks progress|relief|truce/i;
+
+const cleanXml = (s) =>
+  String(s || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .trim();
+
+function classifyNews(title, src) {
+  const txt = title + ' ' + src;
+  let topic = 'macro_policy';
+  if (/israel|اسرائیل|حمله|موشک|درگیری|جنگ|ceasefire|strike|attack/i.test(txt)) topic = 'israel_tension';
+  else if (/sanction|تحریم|اسنپ‌بک|snapback|نفت|oil|embargo/i.test(txt)) topic = 'sanctions_oil';
+  else if (/talks|مذاکر|nuclear|هسته‌ای|توافق|deal|آمریکا|us /i.test(txt)) topic = 'us_talks';
+  let reliability = 'ANALYSIS';
+  if (RUMOR_RE.test(title)) reliability = 'RUMOR';
+  else if (ANALYSIS_RE.test(title)) reliability = 'ANALYSIS';
+  else if (TRUSTED_SRC.test(src)) reliability = 'CONFIRMED';
+  let impact = 0;
+  if (RISK_UP_RE.test(title)) impact += /حمله|جنگ|اسنپ‌بک|strike|attack|war|snapback|افزایش نرخ بهره|خوراک/i.test(title) ? 4 : 2.5;
+  if (RISK_DN_RE.test(title)) impact -= /توافق|آتش‌بس|ceasefire|deal|رفع تحریم/i.test(title) ? 3.5 : 2;
+  const relW = reliability === 'CONFIRMED' ? 1 : reliability === 'ANALYSIS' ? 0.45 : 0.15;
+  return { topic, reliability, impact: +(impact * relW).toFixed(2) };
 }
 
-/* ---------- موتور دوقلوی GOLIX v1.2: ۱) نوسان‌گیری لحظه‌ای + ۲) شکار مثبت فردا و سوئینگ ---------- */
-function analyze(S,rk){
-  const F=flow(S),D=tickDelta(S),ms=marketState(),H=histFor(S);
-  const TG=[],SG=[],EG=[],reasons=[],warns=[];
-  const gate=(a,name,ok,val)=>a.push({name,ok,val});
-  const feePct=feePctOf(S),fee=S.last*(feePct/100);
-
-  // ===== موتور ۱: شکار لحظه‌ای صندوق‌های اهرمی، طلا و نوسان سریع =====
-  const minV=CFG.minVal*BTOMAN,perBuyM=F?F.perBuy/MTOMAN:0,perSellM=F?F.perSell/MTOMAN:0;
-  const roomCap=Math.max(0,S.maxL-S.last),roomCapPct=(roomCap/S.last)*100;
-  const minRoomPct=feePct+(S.kind==='stock'?1.15:1.35);
-  const minPow=S.kind==='stock'?1.45:1.35;
-  const minPerBuy=S.kind==='stock'?28:22;
-
-  gate(TG,'نقدشوندگی روز',S.val>=minV&&S.cnt>=150,fa(S.val/BTOMAN,1)+' م.ت');
-  gate(TG,'قابل خرید (قفل صف خرید نیست)',!S.buyQ&&!S.nearMax,S.buyQ?'صف خرید قفل':S.nearMax?'چسبیده به سقف':'آزاد');
-  gate(TG,'فضای سود تا سقف روز (پس از کارمزد)',roomCapPct>=minRoomPct,fa(roomCapPct,2)+'٪ (نیاز ≥'+fa(minRoomPct,1)+'٪)');
-  gate(TG,'صف فروش نیست',!S.sellQ,S.sellQ?'صف فروش':'سالم');
-  gate(TG,'ورود پول هوشمند و قدرت خریدار',!!(F&&F.power>=minPow&&F.net>0&&perBuyM>=minPerBuy),F?'قدرت '+fa(F.power,2)+' | سرانه '+fa(perBuyM,0)+' م.ت':'ندارد');
-  gate(TG,'برتری ۵ سطر سفارش',!S.hasBL||S.obRatio>=0.54,S.hasBL?fa(S.obRatio*100,0)+'٪ تقاضا':'—');
-  gate(TG,'ریزش فراگیر بازار نیست',!MK.panic,MK.panic?'ریزش فراگیر':'عادی');
-
-  let tFlow=0,tBook=0,tTape=0;
-  if(F){
-    tFlow=clamp((F.power-1)/1.1,-1,1)*.65+clamp(F.netShare/.1,-1,1)*.35;
-    if(perBuyM>=40&&F.power>=1.45){tFlow=clamp(tFlow+.22,-1,1);reasons.push('ردپای پول سنگین: سرانه خریدار '+fa(perBuyM,0)+' م.ت با قدرت '+fa(F.power,2))}
-    if(perBuyM<15&&F.power>1.3)warns.push('سرانه خرید پایین ('+fa(perBuyM,0)+' م.ت)؛ بیشتر خرید خرد است');
-    if(D&&D.dNet>0.35*BTOMAN){tFlow=clamp(tFlow+.22,-1,1);reasons.push('شتاب ورود پول لحظه‌ای (+'+fa(D.dNet/BTOMAN,1)+' م.ت)')}
-    if(D&&D.dNet<-0.35*BTOMAN){tFlow=clamp(tFlow-.28,-1,1);warns.push('خروج سریع پول در دقایق اخیر ('+fa(D.dNet/BTOMAN,1)+' م.ت)')}
+function parseRss(xml, feedId) {
+  const out = [], ingestedAt = Date.now();
+  const items = String(xml || '').match(/<item[\s\S]*?<\/item>/gi) || [];
+  for (const it of items.slice(0, 18)) {
+    const title = cleanXml((it.match(/<title>([\s\S]*?)<\/title>/i) || [])[1]);
+    if (!title) continue;
+    const link = cleanXml((it.match(/<link>([\s\S]*?)<\/link>/i) || [])[1]);
+    const pubRaw = cleanXml((it.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1]);
+    const src = cleanXml((it.match(/<source[^>]*>([\s\S]*?)<\/source>/i) || [])[1]) || feedId;
+    const parsedTs = Date.parse(pubRaw);
+    const publishedAt = Number.isFinite(parsedTs) ? parsedTs : null;
+    const meta = classifyNews(title, src);
+    out.push({ title, source: src, link, publishedAt, ingestedAt, ...meta });
   }
-  if(S.hasBL&&(S.obBuyVal+S.obSellVal)>0){
-    tBook=clamp((S.obRatio-.5)*2.2,-1,1);
-    if(S.obRatio>=.64)reasons.push('سنگینی واضح ۵ سطر خرید ('+fa(S.obRatio*100,0)+'٪)');
-    if(S.obRatio<=.35)warns.push('فشار سنگین ۵ سطر فروش ('+fa((1-S.obRatio)*100,0)+'٪ عرضه)');
-  }
-  const posDay=(S.last-S.lo)/Math.max(1,S.hi-S.lo);
-  tTape=clamp((S.gapPct/1.4)*.55+(posDay-.5)*.65,-1,1);
-  if(D&&D.dPricePct>=.6){tTape=clamp(tTape+.35,-1,1);reasons.push('رنج مثبت لحظه‌ای (+'+fa(D.dPricePct,2)+'٪)')}
-  if(D&&D.brokeSellQ){tTape=clamp(tTape+.4,-1,1);reasons.push('صف فروش به‌تازگی جمع شد')}
-  if(D&&D.brokeBuyQ){tTape=clamp(tTape-.45,-1,1);warns.push('صف خرید عرضه شد')}
-  if(S.gapPct>=0.9)reasons.push('شکاف مثبت آخرین به پایانی ('+pct(S.gapPct)+')؛ نشانه تقاضای قوی');
-  if(S.bVolRatio!=null&&S.bVolRatio<.4&&S.pct>1.2){tTape-=.2;warns.push('حجم مبنا هنوز پر نشده ('+fa(S.bVolRatio*100,0)+'٪)')}
+  return out;
+}
 
-  // برنامه آماده نوسان‌گیری لحظه‌ای (مخصوصاً برای صندوق اهرمی و طلا)
-  const tEntry=S.last,tMaxEntry=Math.round(S.last*1.003);
-  const tSlPct=S.kind==='etf_lev'?0.018:S.kind==='etf_gold'?0.014:0.015;
-  let tSl=Math.round(Math.min(S.last*(1-tSlPct),Math.max(S.lo*0.997,S.last*0.975)));
-  if(tSl>=tEntry)tSl=Math.round(tEntry*(1-tSlPct));
-  const tRisk=Math.max(1,tEntry-tSl);
-  const tTp1Raw=Math.round(Math.min(S.maxL*0.996,tEntry+Math.max(tRisk*1.25,tEntry*((feePct+1.2)/100))));
-  const tTp2Raw=Math.round(Math.min(S.maxL*0.998,tEntry+Math.max(tRisk*2.1,tEntry*((feePct+2.3)/100))));
-  const tTp1=tTp1Raw>tEntry?tTp1Raw:Math.round(tEntry*1.015);
-  const tTp2=tTp2Raw>tTp1?tTp2Raw:Math.round(Math.min(S.maxL,tTp1*1.012));
-  const tNet1=((tTp1-tEntry-fee)/tEntry)*100,tNet2=((tTp2-tEntry-fee)/tEntry)*100;
-  const tRr1=(tTp1-tEntry-fee)/(tRisk+fee),tRr2=(tTp2-tEntry-fee)/(tRisk+fee);
-  const tRiskRial=CFG.capital*MTOMAN*CFG.risk/100;
-  let tShares=Math.floor(tRiskRial/(tRisk+fee));
-  const tMaxSh=Math.floor(CFG.capital*MTOMAN/tEntry);
-  if(tShares>tMaxSh)tShares=tMaxSh;
-  const tExitTime=S.kind==='etf_gold'
-    ?'تا ۱۶:۳۰ همان روز (یا به‌محض رسیدن به TP1 / هشدار خروج)'
-    :S.kind==='etf_lev'
-    ?'تا ۱۲:۱۵ همان روز (یا روی TP1 / به‌محض صدای هشدار خروج)'
-    :'سود خالص روی TP1 (به دلیل کارمزد ۱٫۲۵٪ سهام، نگهداری ۱ تا ۲ روزه به‌صرفه‌تر است)';
-  const tapePlan={entry:tEntry,maxEntry:tMaxEntry,sl:tSl,tp1:tTp1,tp2:tTp2,net1:tNet1,net2:tNet2,rr1:tRr1,rr2:tRr2,feePct,shares:tShares,cost:tShares*tEntry,exitTime:tExitTime,roomCapPct};
-
-  const tapeRaw=(tFlow*.50+tTape*.30+tBook*.20);
-  const tapeScore=Math.round(clamp(50+50*tapeRaw,0,100));
-  const tapeValid=TG.every(g=>g.ok)&&tapeScore>=CFG.minScore&&tNet1>=0.8&&!rk.locked;
-
-  // ===== گیت‌های هشدار خروج / فروش =====
-  gate(EG,'نقدشوندگی کافی',S.val>=minV*.5&&S.cnt>=80,fa(S.val/BTOMAN,1)+' م.ت');
-  gate(EG,'صف خرید قفل نیست',!S.buyQ,S.buyQ?'صف خرید':'عادی');
-  const sellFlow=(F&&(F.power<=0.82||F.netShare<=-0.045))||S.sellQ||(S.gapPct<=-1.1&&S.pct<0);
-  gate(EG,'تایید خروج پول / فشار عرضه',sellFlow,F?'قدرت '+fa(F.power,2)+' | خالص '+fa(F.net/BTOMAN,1)+' م.ت':pct(S.gapPct));
-
-  // ===== موتور ۲: اسکنر سوئینگ و شکار سهم‌های مستعد مثبت فردا (۱ تا ۵ روز) =====
-  if(!H||H.length<35){
-    gate(SG,'تاریخچه روزانه (≥۳۵ روز)',false,H?fa(H.length)+' روز':'در حال دریافت...');
-    return{S,F,H:null,tapeScore,tapeValid,tapePlan,swingScore:tapeScore,swingValid:false,golden:false,sellScore:100-tapeScore,sellValid:false,tabloOnly:true,TG,SG,EG,layers:[],reasons,warns,plan:null,r:null,volx:null,tmrScore:tapeScore};
-  }
-  const c=H.map(x=>x.c),n=c.length-1,last=S.last;
-  const e9=emaArr(c,9)[n],e20Arr=emaArr(c,20),e20=e20Arr[n],e20Prev=e20Arr[Math.max(0,n-5)];
-  const s50=sma(c,Math.min(50,c.length)),r=rsi(c),rPrev=rsi(c.slice(0,-1)),m=macdHist(c),A=atr(H);
-  const vols=H.slice(0,-1).map(x=>x.v),av20=sma(vols,Math.min(20,vols.length))||1;
-  if(!A||!r||!e20)return{S,F,H,tapeScore,tapeValid,tapePlan,swingScore:50,swingValid:false,golden:false,sellScore:50,sellValid:false,tabloOnly:true,TG,SG,EG,layers:[],reasons,warns,plan:null,r:null,volx:null,tmrScore:50};
-  const R20=Math.max(...H.slice(-20).map(x=>x.h)),S20=Math.min(...H.slice(-20).map(x=>x.l));
-  const sup5=Math.min(...H.slice(-6,-1).map(x=>x.l));
-  const distE20=(last-e20)/A,atrPct=(A/last)*100;
-
-  // لایه ۱: ساختار و روند
-  let lStruct=(last>e20?.35:-.35)+(e9>e20?.25:-.25)+(e20>s50?.25:-.25)+(e20>e20Prev?.15:-.15);
-  if(last>e20&&distE20<=1.2&&c[n-3]>last*1.003){lStruct+=.22;reasons.push('پولبک تمیز به EMA20 در روند صعودی')}
-  if(last<e20&&last<sup5*1.004){lStruct-=.25;warns.push('شکست حمایت ۵ روزه زیر EMA20')}
-  lStruct=clamp(lStruct,-1,1);
-
-  // لایه ۲: پرایس اکشن کندل
-  const bar=H[n],body=Math.abs(bar.c-bar.o),brng=Math.max(1,bar.h-bar.l),dnW=Math.min(bar.o,bar.c)-bar.l,upW=bar.h-Math.max(bar.o,bar.c);
-  let lPa=((bar.c-bar.l)/brng-.5)*.6;
-  if(dnW>=2*Math.max(body,.1*brng)&&dnW/brng>=.55){lPa+=.45;reasons.push('پین‌بار حمایتی صعودی')}
-  if(upW>=2*Math.max(body,.1*brng)&&upW/brng>=.55){lPa-=.45;warns.push('فتیله فروش سنگین در سقف')}
-  lPa=clamp(lPa,-1,1);
-
-  // لایه ۳: مومنتوم + تشخیص واگرایی سقف (ضدتله)
-  let lMom=r>=42&&r<=64?.8:r>64&&r<=70?.25:r>70&&r<=76?-.6:r>76?-1:r>=32?.25:-.35;
-  if(rPrev!=null&&r>rPrev+1&&r<68)lMom+=.15;
-  if(rPrev!=null&&r<rPrev-2&&r>58){lMom-=.25;warns.push('افت مومنتوم RSI در ناحیه بالا')}
-  if(m&&m.h>0&&m.h>m.hp){lMom+=.25;reasons.push('MACD صعودی در حال تقویت')}
-  if(m&&m.h<0&&m.h<m.hp){lMom-=.25;warns.push('MACD نزولی در حال تشدید')}
-  lMom=clamp(lMom,-1,1);
-
-  let divBad=false,peakR=null;
-  if((R20-last)<=0.85*A&&c.length>=25){
-    for(let i=c.length-16;i<=c.length-3;i++){
-      const rv=rsi(c.slice(0,i+1));if(rv!=null&&(peakR==null||rv>peakR))peakR=rv;
+async function getNews() {
+  if (NEWS_CACHE && Date.now() - NEWS_CACHE.t < 15 * 60000) return NEWS_CACHE.d;
+  const settled = await Promise.allSettled(
+    NEWS_FEEDS.map(async (f) => {
+      const { ok, txt } = await fetchText(f.url, 600, 8000, { 'User-Agent': HDR['User-Agent'], Accept: 'application/rss+xml, text/xml' });
+      if (!ok) throw new Error('rss ' + f.id);
+      return parseRss(txt, f.id);
+    })
+  );
+  const seen = new Set(), items = [];
+  let feedsOk = 0;
+  settled.forEach((r) => {
+    if (r.status === 'fulfilled') {
+      feedsOk++;
+      for (const it of r.value) {
+        const k = it.title.toLowerCase().slice(0, 55);
+        if (!seen.has(k)) { seen.add(k); items.push(it); }
+      }
     }
-    if(peakR!=null&&peakR>=68&&peakR-r>=6){divBad=true;warns.push('واگرایی منفی سقف (RSI '+fa(peakR,0)+'→'+fa(r,0)+')')}
-  }
-
-  // لایه ۴: حجم مشکوک فقط روی کندل صعودی واقعی (رفع باگ حجم منفی)
-  const volx=ms.k==='open'?S.vol/ms.frac/av20:S.vol/av20;
-  const greenCandle=bar.c>=bar.o&&S.pct>=0&&S.gapPct>=-0.25;
-  let lVol=0;
-  if(greenCandle){
-    lVol=volx>=1.35&&volx<=4.5?.9:volx>4.5&&volx<=7?.5:volx>7?0:volx>=.85?.2:-.55;
-    if(volx>=1.35&&volx<=5.5)reasons.push('حجم مشکوک صعودی ('+fa(volx,1)+'× میانگین ماهانه)');
-  }else{
-    lVol=volx>=1.4?-.9:volx>=1?-.45:-.15;
-    if(volx>=1.4)warns.push('حجم فروش سنگین روی کندل منفی ('+fa(volx,1)+'× میانگین)');
-  }
-  lVol=clamp(lVol,-1,1);
-
-  // شاخص احتمال مثبت فردا (مومنتوم پایانی + پول هوشمند + بسته شدن نزدیک سقف)
-  const tmrRaw=clamp(clamp(S.gapPct/1.6,-1,1)*0.32+((posDay-0.5)*2)*0.20+clamp(tFlow,-1,1)*0.30+lVol*0.18,-1,1);
-  const tmrScore=Math.round(clamp(50+50*tmrRaw,0,100));
-
-  const layers=[
-    {name:'ساختار و روند (EMA20/50)',w:24,v:lStruct,txt:last>e20?'بالای EMA20':'زیر EMA20'},
-    {name:'پول هوشمند و سرانه',w:24,v:clamp(tFlow,-1,1),txt:F?'قدرت '+fa(F.power,2)+' | '+fa(perBuyM,0)+' م.ت':'—'},
-    {name:'مومنتوم (RSI/MACD)',w:14,v:lMom,txt:'RSI '+fa(r,0)},
-    {name:'حجم مشکوک ماهانه',w:14,v:lVol,txt:fa(volx,1)+'×'},
-    {name:'تابلو و رنج روز',w:14,v:clamp(tTape,-1,1),txt:'شکاف '+pct(S.gapPct)},
-    {name:'پرایس اکشن و عمق ۵ سطر',w:10,v:clamp(lPa*.5+tBook*.5,-1,1),txt:S.hasBL?fa(S.obRatio*100,0)+'٪ تقاضا':'—'},
-  ];
-
-  // برنامه معامله سوئینگ با تخمین روزهای نگهداری بر اساس دامنه نوسان واقعی
-  const entry=last,maxEntry=Math.round(last*1.004);
-  let sl=last-1.25*A;
-  if(sup5<last*.992&&sup5>sl*.965)sl=sup5-.12*A;
-  const minSl=S.kind==='stock'?.018:.012,maxSl=S.kind==='etf_lev'?.07:.052;
-  if((last-sl)/last<minSl)sl=last*(1-minSl);
-  if((last-sl)/last>maxSl)sl=last*(1-maxSl);
-  sl=Math.round(sl);
-  const risk=Math.max(1,last-sl),lim=S.limPct,cap1=S.close*(1+lim),cap2=cap1*(1+lim);
-  let tp1=Math.round(Math.min(last+1.6*risk,R20>last+.8*risk?R20:last+1.6*risk,cap1*1.02));
-  if(tp1<=last)tp1=Math.round(last+1.3*risk);
-  let tp2=Math.round(Math.min(last+2.6*risk,cap2*1.03));
-  if(tp2<tp1)tp2=Math.round(tp1*1.02);
-  const rr1=(tp1-last-fee)/(risk+fee),rr2=(tp2-last-fee)/(risk+fee);
-  const net1=((tp1-last-fee)/last)*100,net2=((tp2-last-fee)/last)*100;
-  const effDaily=Math.max(0.018,lim*0.65);
-  const d1=Math.max(1,Math.min(5,Math.ceil(((tp1/entry)-1)/effDaily)));
-  const d2=Math.max(d1+1,Math.min(7,Math.ceil(((tp2/entry)-1)/effDaily)));
-  const holdTxt=fa(d1)+' تا '+fa(d2)+' روز کاری (فروش بخش اول حدود '+fa(d1)+' روز روی TP1؛ یا زودتر با هشدار خروج)';
-  const room=(R20-last);
-  const riskRial=CFG.capital*MTOMAN*CFG.risk/100;
-  let shares=Math.floor(riskRial/(risk+fee));
-  const maxCapShares=Math.floor(CFG.capital*MTOMAN/last);
-  if(shares>maxCapShares)shares=maxCapShares;
-
-  const sw=layers.reduce((s,x)=>s+x.w,0),sc=layers.reduce((s,x)=>s+x.w*x.v,0);
-  const aligned=layers.filter(x=>x.v>=.22).length,conflict=layers.filter(x=>x.v<=-.28).length;
-  let swingScore=Math.round(clamp(50+50*(sc/sw)-conflict*4,0,100));
-  const sellScore=Math.round(clamp(100-swingScore,0,100));
-
-  // گیت‌های ایمنی سخت‌گیرانه اسکنر سوئینگ
-  gate(SG,'نقدشوندگی و معامله کافی',S.val>=minV&&S.cnt>=150,fa(S.val/BTOMAN,1)+' م.ت');
-  gate(SG,'قابل خرید (قفل صف و نزدیک سقف نیست)',!S.buyQ&&!S.nearMax&&!S.sellQ,S.buyQ?'صف خرید':S.sellQ?'صف فروش':S.nearMax?'چسبیده سقف':'آزاد');
-  gate(SG,'تایید مستقل (≥ ۳ لایه هم‌جهت)',aligned>=3&&conflict<=1,fa(aligned)+' موافق / '+fa(conflict)+' مخالف');
-  gate(SG,'ضدتعقیب قیمت (نزدیک EMA20)',distE20<=2.0&&(last/e20-1)<=.085,fa(distE20,1)+' ATR');
-  gate(SG,'سقف RSI و بدون واگرایی',r<=71&&!divBad,'RSI '+fa(r,0)+(divBad?' (واگرا)':''));
-  gate(SG,'فضا تا مقاومت ۲۰ روزه',room>=0.9*risk||last>=R20*.995,fa(room/risk,1)+'R');
-  gate(SG,'RR خالص پس از کارمزد '+fa(feePct,2)+'٪',rr2>=1.35,fa(rr2,2));
-  gate(SG,'کنترل ریسک و نبض بازار',!MK.panic&&!rk.locked,rk.locked?'قفل ریسک':MK.panic?'ریزش بازار':'آزاد');
-
-  const swingValid=SG.every(g=>g.ok)&&swingScore>=CFG.minScore;
-  const sellValid=!swingValid&&EG.every(g=>g.ok)&&sellScore>=CFG.minScore;
-  const golden=swingValid&&tapeValid;
-  const plan={entry,maxEntry,sl,tp1,tp2,net1,net2,rr1,rr2,risk,riskPct:(risk/last)*100,atrPct,feePct,shares,cost:shares*last,R20,S20,sup5,e20,s50,d1,d2,holdTxt};
-  return{S,F,H,tapeScore,tapeValid,tapePlan,swingScore,swingValid,golden,sellScore,sellValid,tabloOnly:false,TG,SG,EG,layers,reasons,warns,plan,r,volx,tmrScore};
-}
-/* ---------- خط لوله داده ---------- */
-let busy=false,histBusy=false,sel=null,errMsg='';
-const pick=new Set((()=>{try{return JSON.parse(ls.get('gxwatch'))||[]}catch(e){return[]}})());
-const watchSave=()=>ls.set('gxwatch',JSON.stringify([...pick]));
-
-let MW_SRC='—';
-async function fetchMW(){
-  if(CFG.demo){MW_SRC='demo';demoJitter();return parseMW({marketwatch:DEMO.mw,bestLimits:DEMO.bl})}
-  const px=(CFG.proxy||'').trim();
-  try{
-    const dw=await J(apiUrl('mw'),0),pw=parseMW(dw);
-    if(pw.length){MW_SRC=px?'Worker /mw':'GetMarketWatch (مستقیم)';return pw}
-  }catch(e){if(px)throw e}
-  const dm=await J(apiUrl('map'),0),pm=parseMW(dm);
-  MW_SRC='GetMarketMap (مستقیم)';
-  return pm;
-}
-async function fetchCL(){
-  if(CFG.demo){CLI=parseCL({clientTypeAllDto:Object.values(DEMO.cl)});return}
-  if(Date.now()-lastCl<22000&&Object.keys(CLI).length)return;
-  try{CLI=parseCL(await J(apiUrl('cl')));lastCl=Date.now()}catch(e){}
-}
-async function fetchHist(code){
-  if(CFG.demo){if(!DEMO)DEMO=demoBuild();return DEMO.hist[code]||[]}
-  return parseHist(await J(apiUrl('hist',code)));
-}
-async function fetchExtras(){
-  if(CFG.demo){IR={usdt:294000,gold18:25475000};return}
-  const px=(CFG.proxy||'').trim();
-  const irUrl=(px||'https://arvan.golijoon68.workers.dev').replace(/\/+$/,'')+'/iran';
-  Promise.allSettled([J(apiUrl('ov'),0),J(irUrl,0)]).then(([ov,ir])=>{
-    if(ov.status==='fulfilled')OV=ov.value;
-    if(ir.status==='fulfilled')IR=ir.value;
-    renderMarket();
   });
+  items.sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0));
+  const d = { ok: feedsOk > 0, updatedAt: Date.now(), dq: { feedsOk, total: NEWS_FEEDS.length }, items: items.slice(0, 35) };
+  if (feedsOk > 0) NEWS_CACHE = { t: Date.now(), d };
+  return d;
 }
-async function ensureHist(code){
-  const S=ST.find(x=>x.code===code);
-  if(S&&!S.hasBL&&!CFG.demo){
-    J(apiUrl('bl',code),0).then(d=>{
-      const arr=(d&&(d.bestLimits||d.bestLimit))||(Array.isArray(d)?d:[]);
-      if(!arr.length)return;
-      S.bl5=arr.slice(0,5).sort((a,b)=>(+a.number||0)-(+b.number||0));
-      let bv=0,sv=0;S.bl5.forEach(b=>{const w=OB_W[+b.number||1]||.25;bv+=num(b.pMeDem)*num(b.qTitMeDem)*w;sv+=num(b.pMeOf)*num(b.qTitMeOf)*w});
-      S.obBuyVal=bv;S.obSellVal=sv;S.obRatio=(bv+sv)>0?bv/(bv+sv):.5;S.hasBL=true;
-      const b1=S.bl5[0]||{};S.bd={p:num(b1.pMeDem),q:num(b1.qTitMeDem),n:num(b1.zOrdMeDem)};S.bs={p:num(b1.pMeOf),q:num(b1.qTitMeOf),n:num(b1.zOrdMeOf)};
-      analyzeAll();
-    }).catch(()=>{});
+
+/* ---------- نرخ ارز و طلای ایران (/iran) ---------- */
+async function getIran() {
+  if (IRAN_CACHE && Date.now() - IRAN_CACHE.t < 60000) return IRAN_CACHE.d;
+  const out = { ok: false, updatedAt: Date.now(), usdt: null, usd: null, gold18: null, src: [] };
+  const [nb, tg] = await Promise.allSettled([
+    fetchText('https://apiv2.nobitex.ir/v3/orderbook/USDTIRT', 30, 4000, { Accept: 'application/json' }),
+    Promise.any(['call5', 'call4'].map((h) =>
+      fetchText('https://' + h + '.tgju.org/ajax.json', 30, 3500, { 'User-Agent': HDR['User-Agent'] }).then((r) => {
+        if (!r.ok) throw 0;
+        return JSON.parse(r.txt);
+      })
+    )),
+  ]);
+  if (nb.status === 'fulfilled' && nb.value.ok) {
+    try {
+      const j = JSON.parse(nb.value.txt);
+      const p = Number(j.lastTradePrice || 0);
+      if (p > 1e5) { out.usdt = Math.round(p / 10); out.src.push('nobitex'); }
+    } catch {}
   }
-  const h=HIST[code];if(h&&h.rows.length&&Date.now()-h.t<6*36e5)return;
-  try{HIST[code]={t:Date.now(),rows:(await fetchHist(code)).slice(-160)};analyzeAll()}
-  catch(e){HIST[code]={t:Date.now(),rows:[],fail:true}}
+  if (tg.status === 'fulfilled' && tg.value && tg.value.current) {
+    const cur = tg.value.current;
+    const pn = (x) => Number(String((x && x.p) || '').replace(/,/g, '')) || 0;
+    const u = pn(cur.price_dollar_rl), g = pn(cur.geram18);
+    if (u > 1e5) { out.usd = Math.round(u / 10); out.src.push('tgju'); }
+    if (g > 1e6) out.gold18 = Math.round(g / 10);
+  }
+  out.ok = !!(out.usdt || out.usd || out.gold18);
+  if (out.ok) IRAN_CACHE = { t: Date.now(), d: out };
+  return out;
 }
 
-function marketStats(){
-  const n=ST.length||1,up=ST.filter(s=>s.pct>0).length,dn=ST.filter(s=>s.pct<0).length;
-  const bq=ST.filter(s=>s.buyQ).length,sq=ST.filter(s=>s.sellQ).length;
-  let net=0,val=0;for(let i=0;i<ST.length;i++){const f=flow(ST[i]);if(f)net+=f.net;val+=ST[i].val}
-  MK={n:ST.length,up,dn,bq,sq,net,val,weak:dn/n>.62,panic:(dn/n>.76&&sq>bq*3&&sq>=10)};
-}
+export default {
+  async fetch(req, env) {
+    if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    const u = new URL(req.url), p = u.pathname;
 
-async function refresh(){
-  if(busy)return;busy=true;
-  try{
-    ST=await fetchMW();
-    await fetchCL();
-    if(!ST.length)throw new Error('دیده‌بان خالی برگشت — در تب تنظیمات «عیب‌یابی» را بزن.');
-    errMsg='';recordTicks();marketStats();renderMarket();
-    $('dot').classList.add('on');
-    $('status').textContent='آنلاین · '+fa(ST.length)+' نماد · '+tmT();
-    $('cfgStat').textContent='(متصل · '+fa(Object.keys(CLI).length)+' حقیقی/حقوقی)';
-    analyzeAll();loadHistories();evalJournal();watchQueues();fetchExtras();
-  }catch(e){
-    errMsg=(e&&e.message)||String(e);
-    $('dot').classList.remove('on');$('status').textContent='خطا در اتصال';$('cfgStat').textContent='(عدم اتصال)';
-    renderSignals();
-  }finally{busy=false}
-}
+    // مسیرهای جهانی و خبر همیشه مستقیم از کلودفلر (خارج از تحریم و فیلتر) اجرا می‌شوند
+    try {
+      if (p === '/global') return json(await getGlobal(), 200, 300);
+      if (p === '/news') return json(await getNews(), 200, 300);
+      if (p === '/ping') {
+        const id = String(u.searchParams.get('id') || '').slice(0, 40), now = Date.now();
+        if (id) ONL.set(id, now);
+        for (const [k, t] of ONL) if (now - t > 150000) ONL.delete(k);
+        return json({ n: ONL.size }, 200, 0);
+      }
 
-async function loadHistories(){
-  if(histBusy)return;histBusy=true;
-  try{
-    const elig=ST.filter(s=>s.kind!=='stock'||(s.val>=CFG.minVal*BTOMAN*.5&&s.cnt>=80)).sort((a,b)=>b.val-a.val);
-    const want=[...new Set([sel,...pick,...elig.slice(0,110).map(s=>s.code)])].filter(c=>c&&ST.some(s=>s.code===c));
-    const need=want.filter(c=>{const h=HIST[c];return!h||Date.now()-h.t>6*36e5||(h.fail&&Date.now()-h.t>12e4)});
-    let done=0;
-    for(let i=0;i<need.length;i+=4){
-      await Promise.all(need.slice(i,i+4).map(async c=>{
-        try{HIST[c]={t:Date.now(),rows:(await fetchHist(c)).slice(-160)}}catch(e){HIST[c]={t:Date.now(),rows:[],fail:true}}
-        done++;
-      }));
-      $('progress').textContent='تحلیل کامل '+fa(done)+'/'+fa(need.length);
-      analyzeAll();
-      if(!CFG.demo&&i+4<need.length)await new Promise(r=>setTimeout(r,200));
+      const relay = env && env.IR_RELAY ? String(env.IR_RELAY).replace(/\/+$/, '') : '';
+      if (relay) {
+        const rr = await fetch(relay + p + u.search, { headers: { Accept: 'application/json' } });
+        return new Response(rr.body, {
+          status: rr.status,
+          headers: { ...CORS, 'Content-Type': rr.headers.get('content-type') || 'application/json; charset=utf-8' },
+        });
+      }
+
+      if (p === '/iran') return json(await getIran(), 200, 45);
+      if (p === '/mw') {
+        try { const { d } = await getMarketWatch(u.searchParams.get('qs'), null); LAST_MW = { t: Date.now(), d }; return json(d, 200, 4); }
+        catch (e) { if (LAST_MW && Date.now() - LAST_MW.t < 15 * 60000) return json(LAST_MW.d, 200, 2); throw e; }
+      }
+      if (p === '/clients') {
+        try { const { d } = await getClients(null); LAST_CL = { t: Date.now(), d }; return json(d, 200, 10); }
+        catch (e) { if (LAST_CL && Date.now() - LAST_CL.t < 15 * 60000) return json(LAST_CL.d, 200, 5); throw e; }
+      }
+      if (p === '/hist') {
+        const code = (u.searchParams.get('code') || '').replace(/\D/g, '');
+        if (!code) return json({ error: 'code لازم است' }, 400);
+        const n = Math.min(parseInt(u.searchParams.get('n') || '160', 10) || 160, 400);
+        return json((await getHistory(code, n, null)).d, 200, 600);
+      }
+      if (p === '/bestlimits') {
+        const code = (u.searchParams.get('code') || '').replace(/\D/g, '');
+        if (!code) return json({ error: 'code لازم است' }, 400);
+        return json((await upJson('/BestLimits/' + code, 3, null, null)).d, 200, 3);
+      }
+      if (p === '/overview') return json((await upJson('/MarketData/GetMarketOverview/1', 15, null, null)).d, 200, 15);
+      if (p === '/diag') {
+        const log = [];
+        let mwRes = null, clCount = 0;
+        try { mwRes = await getMarketWatch(null, log); }
+        catch (e) { return json({ ok: false, attempts: log, error: String((e && e.message) || e) }, 200, 0); }
+        try { clCount = clOf((await getClients(null)).d).length; } catch {}
+        const d = mwRes.d, rows = rowsOf(d);
+        return json({ ok: rows.length > 0, host: mwRes.host, source: d.source || 'json-api', attempts: log, rows: rows.length, clients: clCount, bestLimits: (d.bestLimits || []).length }, 200, 0);
+      }
+      return json({ ok: true, version: 4, routes: ['/mw', '/clients', '/hist', '/bestlimits', '/overview', '/iran', '/global', '/news', '/diag', '/ping'] });
+    } catch (e) {
+      return json({ error: String((e && e.message) || e) }, 502, 0);
     }
-    $('progress').textContent=fa(ST.length)+' نماد (سهام + اهرمی + طلا)';
-  }finally{histBusy=false}
-}
-
-function analyzeAll(){
-  const ms=marketState(),rk=riskState();
-  const strictAll=CFG.watchMode==='all';
-  const minSc=strictAll?Math.min(88,CFG.minScore+6):CFG.minScore;
-  RES=ST.map(s=>{
-    const r=analyze(s,rk);
-    r.inScope=inScope(s);
-    if(strictAll){
-      if(r.tapeValid&&(r.tapeScore<minSc||(s.kind==='stock'&&s.val<CFG.minVal*1.5*BTOMAN)))r.tapeValid=false;
-      if(r.swingValid&&(r.swingScore<minSc||(s.kind==='stock'&&s.val<CFG.minVal*1.5*BTOMAN)))r.swingValid=false;
-      r.golden=r.swingValid&&r.tapeValid;
-      if(r.sellValid&&r.sellScore<minSc)r.sellValid=false;
-    }
-    return r;
-  });
-  RES.sort((a,b)=>{
-    const pa=a.golden?5:a.swingValid?4:a.tapeValid?3:a.sellValid?2:a.tabloOnly?0:1;
-    const pb=b.golden?5:b.swingValid?4:b.tapeValid?3:b.sellValid?2:b.tabloOnly?0:1;
-    if(pb!==pa)return pb-pa;
-    return Math.max(b.swingScore,b.tapeScore)-Math.max(a.swingScore,a.tapeScore);
-  });
-  const day=tehran().ymd;
-  RES.forEach(r=>{
-    if(!r.inScope)return;
-    const sigKind=r.golden?'gold':r.swingValid?'swing':r.tapeValid?'tape':r.sellValid?'sell':null;
-    if(!sigKind){delete CONFIRM[r.S.code];return}
-    const prev=CONFIRM[r.S.code],cnt=(prev&&prev.k===sigKind)?prev.c+1:1;
-    CONFIRM[r.S.code]={k:sigKind,c:cnt};
-    const sc=sigKind==='tape'?r.tapeScore:sigKind==='sell'?r.sellScore:r.swingScore;
-    if(!(CFG.demo||ms.k!=='open'||cnt>=2||sc>=minSc+8))return;
-    const key='al:'+sigKind+':'+r.S.code+':'+day;
-    if(AL.seen.has(key))return;
-    AL.seen.add(key);
-    fireAlert(r,sigKind);
-    if((sigKind==='gold'||sigKind==='swing')&&r.plan)logSignal(r,sigKind);
-    if(sigKind==='sell')checkSellExit(r);
-  });
-  updateCfgChips();
-  if($('accWatch')?.open||window.__wlInit!==ST.length)renderWatchPicker();
-  renderSignals();renderTable();renderDetail();renderRisk();
-}
-
-/* ---------- سیستم هشدار (صدا همیشه فعال + ثبت در زنگوله بدون پاپ‌آپ مزاحم) ---------- */
-const AL={ctx:null,seen:new Set(),on:CFG.alert,lastBeep:0};
-let AL_HIST=(()=>{try{return JSON.parse(ls.get('gxalerts'))||[]}catch(e){return[]}})();
-const saveAlerts=()=>ls.set('gxalerts',JSON.stringify(AL_HIST.slice(0,50)));
-function audioCtx(){try{AL.ctx=AL.ctx||new(window.AudioContext||window.webkitAudioContext)();if(AL.ctx.state==='suspended')AL.ctx.resume();return AL.ctx}catch(e){return null}}
-['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,()=>audioCtx(),{once:true,passive:true}));
-function beep(kind,force){
-  const now=Date.now();
-  if(!force&&now-AL.lastBeep<2800)return;
-  AL.lastBeep=now;
-  const c=audioCtx();if(!c)return;
-  const seq=kind==='bad'?[[380,0],[260,.24]]:kind==='gold'?[[880,0],[1175,.18],[1568,.36],[1760,.54]]:[[880,0],[1318,.22]];
-  seq.forEach(([f,d])=>{try{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;const t=c.currentTime+d;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.24)}catch(e){}});
-}
-function toast(title,body,cls,autoHide){
-  let box=$('toasts');if(!box){box=mk('div','');box.id='toasts';document.body.appendChild(box)}
-  const t=mk('div','toast '+(cls||''));t.append(mk('b','',title),mk('span','',body));
-  const x=mk('button','x','✕');x.addEventListener('click',e=>{e.stopPropagation();t.remove()});t.append(x);
-  box.prepend(t);while(box.children.length>3)box.lastChild.remove();
-  if(autoHide)setTimeout(()=>t.remove(),2500);
-}
-function renderBell(){
-  const unread=AL_HIST.filter(x=>!x.read).length;
-  const cnt=$('bellCnt'),lbl=$('alCountLbl'),list=$('alList');
-  if(cnt){cnt.textContent=unread>99?'99+':fa(unread);cnt.classList.toggle('on',unread>0);}
-  if(lbl)lbl.textContent=fa(AL_HIST.length)+' مورد';
-  if(!list)return;
-  if(!AL_HIST.length){list.innerHTML='<div class="sub">هنوز هشداری ثبت نشده است.</div>';return;}
-  list.replaceChildren();
-  AL_HIST.forEach(it=>{
-    const card=mk('div','al-item '+(it.cls||'')+(it.read?'':' unread'));
-    const top=mk('div','al-top');
-    top.append(mk('b','',it.title),mk('span','sub',it.time||''));
-    card.append(top,mk('div','al-body',it.body||''));
-    if(it.code)card.addEventListener('click',()=>{closeAlerts();goDetail(it.code);});
-    list.append(card);
-  });
-}
-function openAlerts(){AL_HIST.forEach(x=>x.read=true);saveAlerts();renderBell();$('alertDrawer')?.classList.add('on');}
-function closeAlerts(){$('alertDrawer')?.classList.remove('on');}
-$('bellBtn')?.addEventListener('click',openAlerts);
-$('openBellCfg')?.addEventListener('click',openAlerts);
-$('alCloseBtn')?.addEventListener('click',closeAlerts);
-$('alertDrawer')?.addEventListener('click',e=>{if(e.target===$('alertDrawer'))closeAlerts();});
-$('alClrBtn')?.addEventListener('click',()=>{AL_HIST=[];saveAlerts();renderBell();});
-function alertNow(title,body,cls,kind,code,sym,forceBeep){
-  AL_HIST.unshift({id:Date.now()+Math.random(),time:tmT(),title,body,cls:cls||'',kind:kind||'ok',code:code||'',sym:sym||'',read:false});
-  AL_HIST=AL_HIST.slice(0,50);saveAlerts();renderBell();
-  const bb=$('bellBtn');if(bb){bb.classList.remove('ring');void bb.offsetWidth;bb.classList.add('ring');}
-  if(!AL.on&&!forceBeep)return;
-  beep(kind,forceBeep);
-  try{navigator.vibrate&&navigator.vibrate([180,80,220])}catch(e){}
-}
-function buyMyTrade(r,src){
-  const p=(src==='tape'?r.tapePlan:r.plan)||r.plan||r.tapePlan;
-  if(!p)return;
-  pick.add(r.S.code);watchSave();
-  if(JR.some(e=>e.code===r.S.code&&e.status==='open')){
-    toast('ℹ '+r.S.sym+' از قبل در پایش خروج است','رسیدن به حد سود، حد ضرر یا خروج پول را با صدا خبرت می‌کنم.','gold',true);
-    return;
-  }
-  JR.push({id:Date.now(),code:r.S.code,sym:r.S.sym,kind:r.S.kind,src:src||'manual',t:Date.now(),day:tehran().ymd,entry:p.entry,sl:p.sl,tp1:p.tp1,tp2:p.tp2,feePct:p.feePct,score:src==='tape'?r.tapeScore:r.swingScore,status:'open'});
-  saveJ();renderJournal();renderRisk();renderWatchPicker();updateCfgChips();
-  toast('✅ '+r.S.sym+' وارد پایش خودکار شد','خرید: '+fa(p.entry)+' | سود: '+fa(p.tp1)+' | حد ضرر: '+fa(p.sl)+'\nبه‌محض وقت فروش، صدای هشدار پخش می‌شود.','long',true);
-}
-function fireAlert(r,k){
-  const s=r.S,p=r.plan,tp=r.tapePlan;
-  if(k==='gold'&&p)alertNow('🌟 پیشنهاد طلایی · '+s.sym+' ('+kindLbl(s.kind)+')','خرید: '+fa(p.entry)+' تا '+fa(p.maxEntry)+'\nفروش: TP1 '+fa(p.tp1)+' (+'+fa(p.net1,1)+'٪ خالص) | TP2 '+fa(p.tp2)+'\nحد ضرر: '+fa(p.sl)+' | شانس مثبت فردا: '+fa(r.tmrScore)+'٪\nبازه نگهداری: '+p.holdTxt,'gold','gold',s.code,s.sym);
-  else if(k==='swing'&&p)alertNow('🧠 شکار مثبت فردا / سوئینگ · '+s.sym,'خرید: '+fa(p.entry)+' تا '+fa(p.maxEntry)+' | شانس مثبت فردا: '+fa(r.tmrScore)+'٪\nفروش: TP1 '+fa(p.tp1)+' (+'+fa(p.net1,1)+'٪) | TP2 '+fa(p.tp2)+' | حد ضرر: '+fa(p.sl)+'\nزمان فروش: '+p.holdTxt,'long','ok',s.code,s.sym);
-  else if(k==='tape'&&tp)alertNow('⚡ نوسان‌گیری لحظه‌ای · '+s.sym+' ('+kindLbl(s.kind)+')','خرید الان: '+fa(tp.entry)+' تا '+fa(tp.maxEntry)+'\nفروش: TP1 '+fa(tp.tp1)+' (+'+fa(tp.net1,1)+'٪ خالص) | حد ضرر: '+fa(tp.sl)+'\nزمان خروج: '+tp.exitTime,'long','ok',s.code,s.sym);
-  else if(k==='sell')alertNow('🚨 وقت فروش / خروج پول · '+s.sym,'شدت فشار فروش '+fa(r.sellScore)+' | قیمت '+fa(s.last)+' ('+pct(s.pct)+')','short','bad',s.code,s.sym);
-}
-const prevQ={};
-function watchQueues(){
-  ST.forEach(s=>{
-    if(!pick.has(s.code))return;
-    const st=s.buyQ?'B':s.sellQ?'S':'',was=prevQ[s.code];prevQ[s.code]=st;
-    if(was===undefined||was===st)return;
-    if(was==='S'&&st==='')alertNow('⚡ '+s.sym+': صف فروش جمع شد!','قیمت '+fa(s.last)+' ('+pct(s.pct)+')','long','ok',s.code,s.sym);
-    if(was==='B'&&st==='')alertNow('⚠ '+s.sym+': صف خرید عرضه شد!','قیمت '+fa(s.last)+' ('+pct(s.pct)+')','short','bad',s.code,s.sym);
-  });
-}
-function alertLabel(){$('alertBtn').textContent='صدای هشدار: '+(AL.on?'روشن 🔊':'خاموش 🔇');updateCfgChips();}
-$('alertBtn').addEventListener('click',()=>{AL.on=!AL.on;CFG.alert=AL.on;saveCfg();alertLabel();if(AL.on){audioCtx();beep('ok',true);}});
-$('testBtn').addEventListener('click',()=>{audioCtx();alertNow('🔔 تست GOLIX','صدا پخش شد و این هشدار بدون مزاحمت داخل زنگولهٔ بالا ثبت شد.','gold','gold','','',true);});
-alertLabel();renderBell();
-/* ---------- دفترچه سیگنال و ارزیابی خودکار ---------- */
-function logSignal(r,src){
-  if(JR.some(e=>e.code===r.S.code&&e.status==='open'))return;
-  const p=r.plan;
-  JR.push({id:Date.now(),code:r.S.code,sym:r.S.sym,kind:r.S.kind,src,t:Date.now(),day:tehran().ymd,entry:p.entry,sl:p.sl,tp1:p.tp1,tp2:p.tp2,feePct:p.feePct,score:r.swingScore,status:'open'});
-  saveJ();renderJournal();renderRisk();
-}
-function closeTrade(e,status,outP,note){
-  const risk=Math.max(1,e.entry-e.sl),cost=e.entry*((e.feePct||1.25)/100);
-  e.status=status;e.out=outP;e.closeDay=tehran().ymd;e.note=note||'';
-  e.r=+((outP-e.entry-cost)/(risk+cost)).toFixed(2);
-}
-function checkSellExit(r){
-  let ch=false;
-  JR.filter(e=>e.status==='open'&&e.code===r.S.code&&(e.kind!=='stock'||e.day!==tehran().ymd)).forEach(e=>{
-    closeTrade(e,r.S.last>=e.entry?'win':'loss',r.S.last,'خروج سیگنال فروش');ch=true;
-    alertNow('🚨 خروج هوشمند '+e.sym,'موقعیت باز با سیگنال فروش بسته شد · '+fa(r.S.last),'short','bad');
-  });
-  if(ch){saveJ();renderJournal();renderRisk()}
-}
-function evalJournal(){
-  let ch=false,today=tehran().ymd;
-  JR.filter(e=>e.status==='open').forEach(e=>{
-    const s=ST.find(x=>x.code===e.code);if(!s)return;
-    const canClose=e.kind!=='stock'?(Date.now()-e.t>120000):(e.day!==today);
-    if(canClose&&s.last<=e.sl){closeTrade(e,'loss',s.last,'حد ضرر');ch=true;alertNow('⛔ '+e.sym+' به حد ضرر رسید','قیمت '+fa(s.last),'short','bad')}
-    else if(canClose&&s.last>=e.tp1){closeTrade(e,'win',s.last,'هدف اول');ch=true;alertNow('✅ '+e.sym+' به TP1 رسید','قیمت '+fa(s.last),'long','ok')}
-    else if(Date.now()-e.t>7*864e5){closeTrade(e,'exp',s.last,'منقضی');ch=true}
-  });
-  if(ch){saveJ();renderJournal();renderRisk()}
-}
-function renderRisk(){
-  const rk=riskState(),b=$('riskBadge'),bd=$('riskBody');
-  b.className='badge '+(rk.locked?'short':'long');
-  b.textContent=rk.locked?'قفل فعال':'آزاد';
-  bd.replaceChildren();
-  kvAdd(bd,'معاملات باز دفترچه',fa(rk.openCnt)+' از ۳',rk.openCnt>=3?'down':'up');
-  kvAdd(bd,'نتیجه امروز (به R)',(rk.todayR>=0?'+':'')+fa(rk.todayR,2)+'R',rk.todayR<0?'down':'up');
-  kvAdd(bd,'ضرر پیاپی فعلی',fa(rk.streak)+' از ۳',rk.streak>=3?'down':'');
-  if(rk.locked)bd.append(mk('div','chk r','⛔ قفل به دلیل: '+rk.reasons.join('، ')+' — برای باز شدن، معاملات قدیمی باز در دفترچه را ببند.'));
-}
-function renderJournal(){
-  const b=$('jBody'),w=JR.filter(e=>e.status==='win').length,l=JR.filter(e=>e.status==='loss').length,o=JR.filter(e=>e.status==='open').length;
-  const netR=JR.filter(e=>Number.isFinite(e.r)).reduce((s,e)=>s+e.r,0);
-  $('jStats').textContent=JR.length?'برد '+fa(w)+' · باخت '+fa(l)+' · باز '+fa(o)+(w+l?' · وین‌ریت '+fa(w/(w+l)*100,0)+'٪ · خالص '+(netR>=0?'+':'')+fa(netR,2)+'R':''):'سیگنال‌های طلایی و سوئینگ معتبر خودکار اینجا ثبت و ارزیابی می‌شوند.';
-  b.replaceChildren();
-  [...JR].reverse().slice(0,15).forEach(e=>{
-    const row=mk('div','kv'),left=mk('span','',e.sym+' ('+jdate(e.day)+') · ورود '+fa(e.entry));
-    const right=mk('div','');right.style.display='flex';right.style.gap='6px';right.style.alignItems='center';
-    if(e.status==='open'){
-      const btn=mk('button','btnx sm warn','بستن');
-      btn.addEventListener('click',()=>{
-        const s=ST.find(x=>x.code===e.code),px=s?s.last:e.entry;
-        closeTrade(e,px>=e.entry?'win':'loss',px,'بسته دستی');saveJ();renderJournal();renderRisk();analyzeAll();
-      });
-      right.append(mk('b','gold','باز'),btn);
-    }else{
-      const pl=e.out?((e.out/e.entry-1)*100):null;
-      right.append(mk('b',e.status==='win'?'up':e.status==='loss'?'down':'',(e.note||e.status)+(pl!=null?' '+pct(pl):'')));
-    }
-    row.append(left,right);b.append(row);
-  });
-}
-$('jClear').addEventListener('click',()=>{if(confirm('کل دفترچه سیگنال پاک شود؟')){JR=[];saveJ();renderJournal();renderRisk();analyzeAll()}});
-
-/* ---------- رندر رابط کاربری ---------- */
-function kvAdd(body,k,v,cls){const r=mk('div','kv');r.append(mk('span','',k),mk('b',cls||'',v));body.append(r)}
-function renderMarket(){
-  const ms=marketState();
-  const idx=OV&&OV.bourse&&OV.bourse.indexLastValue?fa(OV.bourse.indexLastValue/1e6,2)+'M':ms.txt;
-  $('mState').textContent=ms.txt+(OV&&OV.bourse&&OV.bourse.indexChange!=null?' · '+(OV.bourse.indexChange>=0?'▲':'▼'):'');
-  $('mState').className='val '+(ms.k==='open'?'up':ms.k==='pre'?'gold':'');
-  $('mTime').textContent=jdate(ms.t.ymd)+' · '+fa(ms.t.h)+':'+String(ms.t.m).padStart(2,'0')+(OV&&OV.bourse&&OV.bourse.indexLastValue?' | شاخص '+idx:'');
-  $('mBreadth').replaceChildren(mk('span','up',fa(MK.up)),mk('span','',' / '),mk('span','down',fa(MK.dn)));
-  $('mBreadthS').textContent=MK.weak?'فشار منفی بازار (>۶۲٪)':'از '+fa(MK.n)+' نماد فعال';
-  $('mFlow').textContent=(MK.net>=0?'+':'')+fa(MK.net/BTOMAN,0)+' م.ت';$('mFlow').className='val '+(MK.net>=0?'up':'down');
-  $('mVal').textContent='ارزش کل معاملات: '+fa(MK.val/1e13,1)+' همت';
-  $('mQ').replaceChildren(mk('span','up',fa(MK.bq)),mk('span','',' / '),mk('span','down',fa(MK.sq)));
-  const irTxt=IR&&(IR.usdt||IR.gold18)?('دلار '+fa(IR.usdt||IR.usd)+' · طلا '+fa(IR.gold18?IR.gold18/1e6:null,2)+'م'):(MK.panic?'⛔ ریزش فراگیر':'متعادل');
-  $('mIran').textContent=irTxt;
-  $('demoBar').style.display=CFG.demo?'block':'none';
-}
-
-function goDetail(code){
-  sel=code;showTab('ana');renderDetail();renderTable();ensureHist(code);
-  setTimeout(()=>$('detail').scrollIntoView({behavior:'smooth',block:'start'}),60);
-}
-
-function renderSignals(){
-  const gw=$('goldWrap'),tb=$('tapeBody'),sb=$('swingBody'),eb=$('sellBody');
-  gw.replaceChildren();tb.replaceChildren();sb.replaceChildren();eb.replaceChildren();
-  if(errMsg&&!ST.length){
-    $('tapeBadge').textContent='خطا';$('swingBadge').textContent='خطا';
-    tb.append(mk('div','chk w','⚠ '+errMsg));
-    const b=mk('button','btnx','تلاش دوباره');b.addEventListener('click',()=>refresh(true));tb.append(b);
-    return;
-  }
-  const confTxt=sc=>sc>=82?'بسیار بالا':sc>=74?'بالا':sc>=68?'خوب':'ضعیف';
-  const scoped=RES.filter(r=>r.inScope);
-  if(CFG.watchMode==='watch'&&!pick.size){
-    const msg='در حالت «فقط دیده‌بان» هنوز نمادی تیک نزده‌ای؛ از تب تنظیمات ← حالت اسکن، نمادهای دلخواهت را تیک بزن.';
-    $('tapeBadge').textContent='دیده‌بان خالی';$('swingBadge').textContent='دیده‌بان خالی';
-    tb.append(mk('div','chk w','⚠ '+msg));sb.append(mk('div','chk w','⚠ '+msg));
-    return;
-  }
-  const golds=scoped.filter(r=>r.golden);
-  const tapes=scoped.filter(r=>r.tapeValid).sort((a,b)=>b.tapeScore-a.tapeScore);
-  const swings=scoped.filter(r=>r.swingValid).sort((a,b)=>b.swingScore-a.swingScore);
-  const sells=scoped.filter(r=>r.sellValid).sort((a,b)=>b.sellScore-a.sellScore);
-
-  // 🌟 پیشنهاد طلایی (بالاترین درجه اطمینان)
-  if(golds.length){
-    const c=mk('div','card goldCard'),g0=golds[0],p=g0.plan;
-    const ph=mk('div','ph');ph.append(mk('h3','','🌟 پیشنهاد طلایی GOLIX (بالاترین اطمینان · هم‌جهتی دو موتور)'),mk('span','badge gold',fa(golds.length)+' موقعیت'));
-    c.append(ph,mk('div','sig gold',g0.S.sym+' ('+kindLbl(g0.S.kind)+') · اطمینان '+confTxt(Math.max(g0.tapeScore,g0.swingScore))+' · مثبت فردا '+fa(g0.tmrScore)+'٪'));
-    kvAdd(c,'✅ الان بخر در قیمت',fa(p.entry)+' تا '+fa(p.maxEntry)+' ('+pct(g0.S.pct)+')','up');
-    kvAdd(c,'🎯 فروش برای سود (خالص)',fa(p.tp1)+' (+'+fa(p.net1,1)+'٪) | هدف دوم '+fa(p.tp2)+' (+'+fa(p.net2,1)+'٪)','up');
-    kvAdd(c,'🛡 حد ضرر (اگر برگشت ببند)',fa(p.sl)+' ('+pct((p.sl/p.entry-1)*100)+')','down');
-    kvAdd(c,'🗓 زمان پیشنهادی فروش',p.holdTxt,'gold');
-    kvAdd(c,'💰 حجم پیشنهادی ('+fa(CFG.risk,1)+'٪ ریسک)',fa(p.shares)+' عدد ≈ '+fa(p.cost/MTOMAN,1)+' م.ت');
-    const br=mk('div','btnrow');
-    const b1=mk('button','btnx ib','📈 معامله '+g0.S.sym+' در IBTrader');b1.addEventListener('click',()=>openIB(g0.S.sym));
-    const bBuy=mk('button','btnx','✅ خریدم (پایش خروج)');bBuy.addEventListener('click',()=>buyMyTrade(g0,'gold'));
-    const b2=mk('button','btnx','نمودار و جزئیات');b2.addEventListener('click',()=>goDetail(g0.S.code));
-    br.append(b1,bBuy,b2);c.append(br);gw.append(c);
-  }
-
-  // ⚡ موتور ۱: نوسان‌گیری لحظه‌ای (صندوق اهرمی / طلا / سهام منتخب)
-  $('tapeBadge').className='badge '+(tapes.length?'long':'neutral');
-  $('tapeBadge').textContent=tapes.length?fa(tapes.length)+' سیگنال فعال':'صبر (بدون سیگنال)';
-  const topT=tapes[0]||scoped.slice().sort((a,b)=>b.tapeScore-a.tapeScore)[0];
-  if(topT){
-    const tp=topT.tapePlan;
-    tb.append(mk('div','sig '+(tapes.length?'long':'neutral'),topT.S.sym+' ('+kindLbl(topT.S.kind)+') · اطمینان '+confTxt(topT.tapeScore)+' ('+fa(topT.tapeScore)+'/۱۰۰)'));
-    if(!tapes.length){
-      const bad=topT.TG.filter(g=>!g.ok).map(g=>g.name);
-      tb.append(mk('div','chk w','⚠ الان نخر — رد شده در: '+(bad.join('، ')||'امتیاز زیر '+fa(CFG.minScore))));
-    }
-    if(tp){
-      kvAdd(tb,'✅ قیمت خرید الان',fa(tp.entry)+' تا '+fa(tp.maxEntry)+' ('+pct(topT.S.pct)+')','up');
-      kvAdd(tb,'🎯 قیمت فروش (سود خالص)',fa(tp.tp1)+' (+'+fa(tp.net1,1)+'٪) | TP2 '+fa(tp.tp2)+' (+'+fa(tp.net2,1)+'٪)','up');
-      kvAdd(tb,'🛡 حد ضرر (SL)',fa(tp.sl)+' ('+pct((tp.sl/tp.entry-1)*100)+')','down');
-      kvAdd(tb,'⏰ کی بفروشم؟',tp.exitTime,'gold');
-      kvAdd(tb,'قدرت خریدار / حجم پیشنهادی',topT.F?fa(topT.F.power,2)+' ('+fa(topT.F.perBuy/MTOMAN,0)+' م.ت) | '+fa(tp.shares)+' عدد':'—');
-    }
-    const br=mk('div','btnrow');
-    const b1=mk('button','btnx sm ib','📈 IBTrader');b1.addEventListener('click',()=>openIB(topT.S.sym));
-    const bBuy=mk('button','btnx sm','✅ خریدم (پایش خروج)');bBuy.addEventListener('click',()=>buyMyTrade(topT,'tape'));
-    const b2=mk('button','btnx sm','جزئیات');b2.addEventListener('click',()=>goDetail(topT.S.code));
-    br.append(b1,bBuy,b2);tb.append(br);
-    if(tapes.length>1){
-      const ml=mk('div','miniList');
-      tapes.slice(1,5).forEach(r=>{
-        const it=mk('div','mItem');
-        it.append(mk('span','',r.S.sym+' ('+kindLbl(r.S.kind)+') · خرید '+fa(r.S.last)+' ← فروش '+fa(r.tapePlan?r.tapePlan.tp1:r.S.last)),mk('b','up',confTxt(r.tapeScore)+' ('+fa(r.tapeScore)+')'));
-        it.addEventListener('click',()=>goDetail(r.S.code));ml.append(it);
-      });
-      tb.append(ml);
-    }
-  }
-
-  // 🧠 موتور ۲: شکار مثبت فردا و سوئینگ (۱ تا ۵ روز)
-  const full=scoped.filter(r=>!r.tabloOnly);
-  $('swingBadge').className='badge '+(swings.length?'long':'neutral');
-  $('swingBadge').textContent=swings.length?fa(swings.length)+' سیگنال سوئینگ':full.length?'صبر (بدون سیگنال)':'در حال دریافت تاریخچه...';
-  const topS=swings[0]||full.slice().sort((a,b)=>b.swingScore-a.swingScore)[0];
-  if(!topS){sb.append(mk('div','sub','در حال بارگذاری تاریخچه روزانه برای محاسبه احتمال مثبت فردا و سطوح فروش...'));}
-  else{
-    const p=topS.plan;
-    sb.append(mk('div','sig '+(swings.length?'long':'neutral'),topS.S.sym+' ('+kindLbl(topS.S.kind)+') · مثبت فردا '+fa(topS.tmrScore)+'٪ · امتیاز '+fa(topS.swingScore)));
-    if(!swings.length){
-      const bad=topS.SG.filter(g=>!g.ok).map(g=>g.name);
-      sb.append(mk('div','chk w','⚠ الان نخر — رد شده در: '+(bad.join('، ')||'امتیاز زیر '+fa(CFG.minScore))));
-    }
-    kvAdd(sb,'✅ قیمت خرید',fa(p.entry)+' تا '+fa(p.maxEntry)+' ('+pct(topS.S.pct)+')','up');
-    kvAdd(sb,'🎯 قیمت فروش (سود خالص)',fa(p.tp1)+' (+'+fa(p.net1,1)+'٪) | TP2 '+fa(p.tp2)+' (+'+fa(p.net2,1)+'٪)','up');
-    kvAdd(sb,'🛡 حد ضرر (SL)',fa(p.sl)+' ('+pct((p.sl/p.entry-1)*100)+')','down');
-    kvAdd(sb,'🗓 تخمین روزهای نگهداری',p.holdTxt,'gold');
-    kvAdd(sb,'💰 حجم پیشنهادی / کارمزد',fa(p.shares)+' عدد ('+fa(p.cost/MTOMAN,1)+' م.ت) | '+fa(p.feePct,2)+'٪');
-    topS.reasons.slice(0,3).forEach(t=>sb.append(mk('div','chk g','✓ '+t)));
-    const br=mk('div','btnrow');
-    const b1=mk('button','btnx sm ib','📈 IBTrader');b1.addEventListener('click',()=>openIB(topS.S.sym));
-    const bBuy=mk('button','btnx sm','✅ خریدم (پایش خروج)');bBuy.addEventListener('click',()=>buyMyTrade(topS,'swing'));
-    const b2=mk('button','btnx sm','نمودار و لایه‌ها');b2.addEventListener('click',()=>goDetail(topS.S.code));
-    br.append(b1,bBuy,b2);sb.append(br);
-    if(swings.length>1){
-      const ml=mk('div','miniList');
-      swings.slice(1,5).forEach(r=>{
-        const it=mk('div','mItem');
-        it.append(mk('span','',r.S.sym+' ('+kindLbl(r.S.kind)+') · مثبت فردا '+fa(r.tmrScore)+'٪ · '+fa(r.plan.d1)+' تا '+fa(r.plan.d2)+' روز'),mk('b','up','TP1 '+fa(r.plan.tp1)+' (+'+fa(r.plan.net1,1)+'٪)'));
-        it.addEventListener('click',()=>goDetail(r.S.code));ml.append(it);
-      });
-      sb.append(ml);
-    }
-  }
-
-  // 🚨 رادار فروش و هشدار خروج
-  $('sellBadge').className='badge '+(sells.length?'short':'neutral');
-  $('sellBadge').textContent=fa(sells.length)+' هشدار فروش';
-  if(!sells.length){eb.append(mk('div','sub','موردی با خروج پول سنگین در نمادهای فعال دیده نشد.'));}
-  else{
-    const ml=mk('div','miniList');
-    sells.slice(0,6).forEach(r=>{
-      const it=mk('div','mItem');
-      const inWatch=pick.has(r.S.code)?' ★':'';
-      it.append(mk('span','',r.S.sym+inWatch+' · '+fa(r.S.last)+' ('+pct(r.S.pct)+') | شکاف '+pct(r.S.gapPct)),mk('b','down','خروج پول '+fa(r.sellScore)+' · قدرت '+fa(r.F?r.F.power:0,2)));
-      it.addEventListener('click',()=>goDetail(r.S.code));ml.append(it);
-    });
-    eb.append(ml);
-  }
-}
-function renderTable(){
-  const tb=$('tb'),q=normFa($('q').value),cat=$('cat').value,f=$('flt').value;tb.replaceChildren();
-  let list=RES.slice();
-  if(cat!=='all')list=list.filter(r=>r.S.kind===cat);
-  if(f==='golden')list=list.filter(r=>r.golden);
-  else if(f==='buy')list=list.filter(r=>r.swingValid||r.tapeValid);
-  else if(f==='tape')list=list.filter(r=>r.tapeValid);
-  else if(f==='sell')list=list.filter(r=>r.sellValid);
-  else if(f==='watch')list=list.filter(r=>pick.has(r.S.code));
-  if(q)list=list.filter(r=>r.S.sym.includes(q)||r.S.name.includes(q));
-
-  list.slice(0,120).forEach(r=>{
-    const s=r.S,F=r.F,tr=mk('tr','row'+(sel===s.code?' sel':''));
-    const star=mk('button','star'+(pick.has(s.code)?' on':''),pick.has(s.code)?'★':'☆');
-    star.addEventListener('click',e=>{e.stopPropagation();pick.has(s.code)?pick.delete(s.code):pick.add(s.code);watchSave();renderTable();ensureHist(s.code)});
-    const c0=mk('td');c0.append(star);
-    const c1=mk('td','',s.sym);
-    if(s.kind==='etf_lev')c1.append(mk('span','tag lev','اهرمی'));
-    else if(s.kind==='etf_gold')c1.append(mk('span','tag gold','طلا'));
-    const scShow=r.tabloOnly?r.tapeScore:Math.max(r.swingScore,r.tapeScore);
-    const st=r.golden?['gold','🌟 طلایی']:r.swingValid?['long','سوئینگ']:r.tapeValid?['long','تابلو ⚡']:r.sellValid?['short','فروش']:s.buyQ?['long','صف خرید']:s.sellQ?['short','صف فروش']:scShow>=60?['neutral','نزدیک']:['none','—'];
-    tr.append(
-      c0,c1,
-      mk('td','',fa(s.last)),
-      mk('td',s.pct>=0?'up':'down',pct(s.pct)),
-      mk('td','',fa(s.val/BTOMAN,1)),
-      mk('td',F&&F.power>=1.3?'up':F&&F.power<.8?'down':'',F?fa(F.power,2)+' / '+fa(F.perBuy/MTOMAN,0)+'م':'—'),
-      mk('td','',fa(scShow))
-    );
-    const c7=mk('td');c7.append(mk('span','pill '+st[0],st[1]));tr.append(c7);
-    tr.addEventListener('click',()=>{sel=s.code;renderDetail();renderTable();if(r.tabloOnly)ensureHist(s.code);$('detail').scrollIntoView({behavior:'smooth',block:'start'})});
-    tb.append(tr);
-  });
-  if(!list.length){const tr=mk('tr'),td=mk('td','sub','نمادی با این فیلتر پیدا نشد');td.colSpan=8;tr.append(td);tb.append(tr)}
-}
-['q','cat','flt'].forEach(id=>$(id).addEventListener('input',renderTable));
-
-function renderDetail(){
-  const box=$('detail');if(!sel)return;
-  const r=RES.find(x=>x.S.code===sel),S=ST.find(x=>x.code===sel);box.replaceChildren();
-  if(!S){box.append(mk('div','sub','نماد پیدا نشد'));return}
-
-  const ph=mk('div','ph');
-  const h=mk('h3','',S.sym+' · '+S.name+' ('+kindLbl(S.kind)+')');
-  const bCls=r.golden?'gold':r.swingValid||r.tapeValid?'long':r.sellValid?'short':'neutral';
-  const bTxt=r.golden?'🌟 طلایی':r.swingValid?'سوئینگ '+fa(r.swingScore):r.tapeValid?'تابلو '+fa(r.tapeScore):r.sellValid?'فروش '+fa(r.sellScore):'امتیاز '+fa(r.swingScore);
-  ph.append(h,mk('span','badge '+bCls,bTxt));box.append(ph);
-
-  const act=mk('div','btnrow');act.style.margin='0 0 10px';
-  const ibBtn=mk('button','btnx sm ib','📈 کپی نماد و باز کردن IBTrader');ibBtn.addEventListener('click',()=>openIB(S.sym));
-  const wBtn=mk('button','btnx sm',pick.has(S.code)?'★ در دیده‌بان':'☆ افزودن به دیده‌بان');
-  wBtn.addEventListener('click',()=>{pick.has(S.code)?pick.delete(S.code):pick.add(S.code);watchSave();renderDetail();renderTable()});
-  act.append(ibBtn,wBtn);box.append(act);
-
-  kvAdd(box,'آخرین قیمت / پایانی (شکاف)',fa(S.last)+' ('+pct(S.pct)+') / '+fa(S.close)+' ('+pct(S.gapPct)+')',S.pct>=0?'up':'down');
-  kvAdd(box,'بازه امروز / دامنه مجاز',fa(S.lo)+'–'+fa(S.hi)+' / '+fa(S.minL)+'–'+fa(S.maxL));
-  if(r.F)kvAdd(box,'قدرت خریدار · سرانه خرید / فروش',fa(r.F.power,2)+' · '+fa(r.F.perBuy/MTOMAN,0)+' م.ت / '+fa(r.F.perSell/MTOMAN,0)+' م.ت',r.F.power>=1.3?'up':r.F.power<.8?'down':'');
-  if(S.bVolRatio!=null)kvAdd(box,'پر شدن حجم مبنا',fa(Math.min(S.bVolRatio*100,999),0)+'٪',S.bVolRatio>=1?'up':'gold');
-
-  // جدول ۵ سطر سفارش
-  if(S.bl5.length){
-    const tbl=mk('table','obtbl');
-    tbl.innerHTML='<thead><tr><th>تعداد</th><th>حجم خرید</th><th>قیمت خرید</th><th>قیمت فروش</th><th>حجم فروش</th><th>تعداد</th></tr></thead>';
-    const tb=mk('tbody');
-    S.bl5.forEach(b=>{
-      const tr=mk('tr');
-      tr.append(
-        mk('td','',fa(b.zOrdMeDem)),mk('td','',fa(b.qTitMeDem)),mk('td','bcell',fa(b.pMeDem)),
-        mk('td','scell',fa(b.pMeOf)),mk('td','',fa(b.qTitMeOf)),mk('td','',fa(b.zOrdMeOf))
-      );
-      tb.append(tr);
-    });
-    tbl.append(tb);box.append(tbl);
-  }
-
-  if(!r.H){box.append(mk('div','sub','در حال دریافت تاریخچه روزانه برای نمودار و سناریوی معامله...'));ensureHist(S.code);return}
-  const cv=mk('canvas');box.append(cv);
-
-  const p=r.plan;
-  if(p){
-    kvAdd(box,'ورود تا حداکثر',fa(p.entry)+' تا '+fa(p.maxEntry));
-    kvAdd(box,'حد ضرر (SL)',fa(p.sl)+' ('+pct((p.sl/p.entry-1)*100)+')','down');
-    kvAdd(box,'TP1 | TP2',fa(p.tp1)+' | '+fa(p.tp2),'up');
-    kvAdd(box,'RR خالص (کارمزد '+fa(p.feePct,2)+'٪)',fa(p.rr1,2)+' | '+fa(p.rr2,2));
-    kvAdd(box,'حجم پیشنهادی ('+fa(CFG.risk,1)+'٪ ریسک)',fa(p.shares)+' عدد ≈ '+fa(p.cost/MTOMAN,1)+' م.ت');
-  }
-  box.append(mk('div','note','گیت‌های اسکنر سوئینگ:'));
-  r.SG.forEach(g=>box.append(mk('div','chk '+(g.ok?'g':'r'),(g.ok?'✓ ':'✗ ')+g.name+': '+g.val)));
-  if(r.layers.length){
-    box.append(mk('div','note','۶ لایه امتیازی:'));
-    r.layers.forEach(l=>{const x=l.w*l.v;kvAdd(box,l.name+' ('+fa(l.w)+')',l.txt+' → '+(x>=0?'+':'')+fa(x,1),x>1?'up':x<-1?'down':'')});
-  }
-  r.reasons.slice(0,5).forEach(t=>box.append(mk('div','chk g','✓ '+t)));
-  r.warns.slice(0,4).forEach(t=>box.append(mk('div','chk w','⚠ '+t)));
-  requestAnimationFrame(()=>drawChart(cv,r));
-}
-
-function drawChart(cv,r){
-  const H=r.H.slice(-70),p=r.plan,dpr=window.devicePixelRatio||1,W=cv.clientWidth,Ht=cv.clientHeight;
-  if(!W)return;
-  cv.width=W*dpr;cv.height=Ht*dpr;
-  const g=cv.getContext('2d');g.scale(dpr,dpr);g.direction='ltr';
-  const lv=p?[p.sl,p.tp2]:[];
-  let hi=Math.max(...H.map(x=>x.h),...lv),lo=Math.min(...H.map(x=>x.l),...lv);
-  const pad=(hi-lo)*.07||1;hi+=pad;lo-=pad;
-  const pH=Ht-36,X=i=>6+i*(W-62)/H.length,Y=v=>pH-6-(v-lo)/(hi-lo)*(pH-14),bw=Math.max(2,(W-62)/H.length*.62);
-  g.strokeStyle='#1d2a44';g.fillStyle='#8091b3';g.font='10px sans-serif';g.lineWidth=1;
-  for(let k=0;k<5;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g.beginPath();g.moveTo(0,y);g.lineTo(W-54,y);g.stroke();g.fillText(Math.round(v).toLocaleString('en-US'),W-52,y+3)}
-  const maxV=Math.max(...H.map(x=>x.v),1);
-  H.forEach((x,i)=>{
-    const vh=(x.v/maxV)*26;g.fillStyle=x.c>=x.o?'rgba(52,211,153,.28)':'rgba(251,113,133,.28)';
-    g.fillRect(X(i),Ht-vh-2,bw,vh);
-  });
-  const fc=r.H.map(x=>x.c),e20=emaArr(fc,20),s50=fc.map((_,i)=>i<49?null:fc.slice(i-49,i+1).reduce((a,b)=>a+b,0)/50);
-  const line=(arr,col)=>{g.strokeStyle=col;g.lineWidth=1.4;g.beginPath();let st=false;H.forEach((_,i)=>{const v=arr[r.H.length-H.length+i];if(v==null)return;st?g.lineTo(X(i)+bw/2,Y(v)):g.moveTo(X(i)+bw/2,Y(v));st=true});g.stroke()};
-  line(e20,'#fbbf6a');line(s50,'#6c9bff');
-  H.forEach((x,i)=>{
-    const col=x.c>=x.o?'#34d399':'#fb7185',cx=X(i)+bw/2;
-    g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1;
-    g.beginPath();g.moveTo(cx,Y(x.h));g.lineTo(cx,Y(x.l));g.stroke();
-    g.fillRect(cx-bw/2,Y(Math.max(x.o,x.c)),bw,Math.max(1,Y(Math.min(x.o,x.c))-Y(Math.max(x.o,x.c))));
-  });
-  if(p){
-    [[p.entry,'#f1f5ff','ورود'],[p.sl,'#fb7185','SL'],[p.tp1,'#34d399','TP1'],[p.tp2,'#34d399','TP2']].forEach(([v,col,t])=>{
-      g.strokeStyle=col;g.fillStyle=col;g.setLineDash([4,4]);g.beginPath();g.moveTo(0,Y(v));g.lineTo(W-54,Y(v));g.stroke();g.setLineDash([]);g.fillText(t,4,Y(v)-3);
-    });
-  }
-}
-
-/* ---------- تب‌ها، عیب‌یابی و حلقه اصلی ---------- */
-const TABS=['sig','ana','cfg','guide'];
-function showTab(t){
-  TABS.forEach(x=>{$('tp-'+x).classList.toggle('on',x===t);document.querySelector('#tabs [data-t="'+x+'"]').classList.toggle('on',x===t)});
-  ls.set('gxtab',t);if(t==='ana')renderDetail();
-}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showTab(b.dataset.t);window.scrollTo(0,0)}});
-showTab(TABS.includes(ls.get('gxtab'))?ls.get('gxtab'):'sig');
-
-$('diagBtn').addEventListener('click',async()=>{
-  const el=$('diag');el.textContent='در حال تست کامل Worker و TSETMC...';
-  try{
-    if(CFG.demo){el.textContent='حالت نمایشی روشن است؛ برای تست زنده تیک آن را بردار.';return}
-    const px=(CFG.proxy||'').trim().replace(/\/+$/,'');
-    let out='';
-    if(px){
-      const w=await J(px+'/diag',0);
-      out+='Worker: '+(w.ok?'سالم ✅':'ناموفق ❌')+' ('+(w.host||'—')+' / '+(w.source||'')+') | ردیف: '+fa(w.rows||0)+' | حقیقی/حقوقی: '+fa(w.clients||0)+' | ۵سطر: '+fa(w.bestLimits||0)+(w.error?' | خطا: '+w.error:'');
-    }
-    const p=await fetchMW();await fetchCL();
-    const stC=p.filter(x=>x.kind==='stock').length,lvC=p.filter(x=>x.kind==='etf_lev').length,gdC=p.filter(x=>x.kind==='etf_gold').length;
-    el.textContent=out+'منبع: '+MW_SRC+' | پارس‌شده: '+fa(stC)+' سهام، '+fa(lvC)+' اهرمی، '+fa(gdC)+' طلا | حقیقی/حقوقی: '+fa(Object.keys(CLI).length);
-  }catch(e){el.textContent='خطا: '+((e&&e.message)||e)}
-});
-$('retryBtn').addEventListener('click',()=>refresh(true));
-
-function loop(){
-  const ms=marketState();
-  setTimeout(async()=>{if(!document.hidden||ms.k==='open')await refresh();loop()},ms.k==='open'?15000:ms.k==='pre'?30000:90000);
-}
-renderJournal();renderRisk();renderMarket();
-refresh();loop();
-window.addEventListener('online',()=>refresh());
-window.addEventListener('resize',()=>{if(sel)renderDetail()});
-</script>
-</body>
-</html>
+  },
+};
