@@ -1,0 +1,110 @@
+{
+  "version": "1.0.0",
+  "schema": "GOLIX-IMRI-PIT-v1",
+  "updatedAt": "2026-12-17",
+  "macroDefaults": {
+    "akhzaYield": { "val": 34.5, "refDate": "1404-09", "publishedAt": "2026-12-01", "unit": "%", "src": "فرابورس (مرجع قابل ویرایش)", "desc": "بازده مؤثر اوراق اخزا" },
+    "interbankRate": { "val": 24.0, "refDate": "1404-09", "publishedAt": "2026-12-01", "unit": "%", "src": "بانک مرکزی (مرجع قابل ویرایش)", "desc": "نرخ بهره بین‌بانکی" },
+    "inflationYoy": { "val": 36.0, "refDate": "1404-08", "publishedAt": "2026-11-25", "unit": "%", "src": "مرکز آمار (مرجع قابل ویرایش)", "desc": "تورم نقطه‌به‌نقطه" },
+    "inflationMom": { "val": 2.9, "refDate": "1404-08", "publishedAt": "2026-11-25", "unit": "%", "src": "مرکز آمار (مرجع قابل ویرایش)", "desc": "تورم ماهانه" },
+    "m2GrowthYoy": { "val": 28.5, "refDate": "1404-07", "publishedAt": "2026-11-15", "unit": "%", "src": "بانک مرکزی (مرجع قابل ویرایش)", "desc": "رشد نقدینگی سالانه" },
+    "usdCommercial": { "val": 71000, "refDate": "1404-09", "publishedAt": "2026-12-10", "unit": "تومان", "src": "بازار توافقی/تجاری", "desc": "نرخ ارز تجاری/نیما" },
+    "peMarket": { "val": 6.2, "refDate": "1404-09", "publishedAt": "2026-12-10", "unit": "x", "src": "میانگین بازار", "desc": "نسبت P/E کل بازار" },
+    "mcapToM2": { "val": 0.92, "refDate": "1404-08", "publishedAt": "2026-11-20", "unit": "ratio", "src": "ارزش بازار به نقدینگی", "desc": "نسبت ارزش کل بورس به نقدینگی" },
+    "energyStress": { "val": 55, "refDate": "1404-09", "publishedAt": "2026-12-10", "unit": "0-100", "src": "شاخص فصلی ناترازی", "desc": "فشار قطع گاز و برق صنایع" },
+    "policyStress": { "val": 50, "refDate": "1404-09", "publishedAt": "2026-12-10", "unit": "0-100", "src": "شاخص قیمت‌گذاری دستوری", "desc": "مداخله در نرخ خوراک و قیمت‌ها" }
+  },
+  "weights": {
+    "macro": 0.18,
+    "political": 0.16,
+    "liquidity": 0.18,
+    "structure": 0.16,
+    "sentiment": 0.10,
+    "global": 0.08,
+    "anomaly": 0.07,
+    "historical": 0.07
+  },
+  "interaction": {
+    "minEngines": 3,
+    "engineThreshold": 65,
+    "maxBoost": 15,
+    "lambda": 0.45
+  },
+  "levels": [
+    { "max": 20, "code": "NORMAL", "fa": "شرایط عادی", "cls": "up" },
+    { "max": 40, "code": "CAUTION", "fa": "افزایش مراقبت", "cls": "up" },
+    { "max": 60, "code": "ELEVATED", "fa": "ریسک قابل توجه", "cls": "gold" },
+    { "max": 75, "code": "WARNING", "fa": "هشدار جدی", "cls": "gold" },
+    { "max": 90, "code": "HIGH_RISK", "fa": "خطر بالای اصلاح یا ریزش", "cls": "down" },
+    { "max": 100, "code": "CRITICAL", "fa": "شرایط بحرانی", "cls": "down" }
+  ],
+  "horizons": {
+    "7d":  { "days": 7,  "corrDef": "افت ≥ ۵٪",  "crashDef": "افت ≥ ۱۲٪", "b0Corr": -4.1, "bImriCorr": 0.056, "b0Crash": -5.6, "bImriCrash": 0.062 },
+    "14d": { "days": 14, "corrDef": "افت ≥ ۷٪",  "crashDef": "افت ≥ ۱۵٪", "b0Corr": -3.7, "bImriCorr": 0.057, "b0Crash": -5.1, "bImriCrash": 0.061 },
+    "30d": { "days": 30, "corrDef": "افت ≥ ۱۰٪", "crashDef": "افت ≥ ۲۰٪", "b0Corr": -3.2, "bImriCorr": 0.058, "b0Crash": -4.6, "bImriCrash": 0.060 },
+    "60d": { "days": 60, "corrDef": "افت ≥ ۱۰٪", "crashDef": "افت ≥ ۲۰٪", "b0Corr": -2.8, "bImriCorr": 0.056, "b0Crash": -4.1, "bImriCrash": 0.058 },
+    "90d": { "days": 90, "corrDef": "افت ≥ ۱۰٪", "crashDef": "افت ≥ ۲۰٪", "b0Corr": -2.5, "bImriCorr": 0.054, "b0Crash": -3.7, "bImriCrash": 0.056 }
+  },
+  "regimes": [
+    {
+      "id": "1387_global_crash",
+      "label": "ریزش جهانی ۱۳۸۷–۱۳۸۸",
+      "period": "۱۳۸۷ تا ۱۳۸۸",
+      "kind": "crash",
+      "maxDdNominal": -34,
+      "maxDdRealUsd": -36,
+      "outcome30d": -14,
+      "outcome90d": -29,
+      "vec": [62, 40, 74, 78, 70, 95, 72, 42],
+      "leadingSigns": ["سقوط نفت برنت از ۱۴۷ به زیر ۴۰ دلار", "ریزش شدید مس و فولاد جهانی", "قفل شدن نقدشوندگی در صنایع کامودیتی"],
+      "keyDifferences": "در ۱۳۸۷ نرخ ارز داخلی ثابت بود و ریشه بحران کاملاً جهانی بود، نه تورم یا شکاف ارزی داخلی."
+    },
+    {
+      "id": "1392_post_geneva",
+      "label": "سقف دی ۱۳۹۲ و اصلاح انقباضی",
+      "period": "دی ۱۳۹۲ تا ۱۳۹۳",
+      "kind": "correction",
+      "maxDdNominal": -28,
+      "maxDdRealUsd": -31,
+      "outcome30d": -11,
+      "outcome90d": -22,
+      "vec": [82, 45, 72, 74, 78, 48, 65, 68],
+      "leadingSigns": ["رشد نرخ سود بانکی بالاتر از تورم", "توقف رشد نرخ ارز پس از توافق ژنو", "تصمیم تغییر نرخ خوراک پتروشیمی‌ها"],
+      "keyDifferences": "در ۱۳۹۲ تورم در مسیر سقوط به زیر ۱۰٪ و نرخ ارز تثبیت‌شده بود؛ بهره واقعی به‌شدت مثبت شد."
+    },
+    {
+      "id": "1393_1395_stagnation",
+      "label": "رکود فرسایشی ۱۳۹۳–۱۳۹۵",
+      "period": "۱۳۹۳ تا ۱۳۹۵",
+      "kind": "stagnation",
+      "maxDdNominal": -18,
+      "maxDdRealUsd": -24,
+      "outcome30d": -4,
+      "outcome90d": -10,
+      "vec": [76, 35, 68, 56, 52, 66, 38, 35],
+      "leadingSigns": ["سود سپرده ۲۴٪ در برابر تورم ۱۰٪", "افت شدید ارزش معاملات خرد", "افت نفت جهانی به زیر ۴۰ دلار"],
+      "keyDifferences": "در این دوره P/E پایین بود و ریزش ناگهانی رخ نداد؛ فرسایش طولانی‌مدت به‌جای سقوط سریع حاکم بود."
+    },
+    {
+      "id": "1399_bubble_crash",
+      "label": "ابرحباب و سقوط مرداد ۱۳۹۹",
+      "period": "مرداد ۱۳۹۹ تا ۱۴۰۰",
+      "kind": "crash",
+      "maxDdNominal": -47,
+      "maxDdRealUsd": -54,
+      "outcome30d": -22,
+      "outcome90d": -38,
+      "vec": [72, 60, 88, 92, 96, 35, 94, 98],
+      "leadingSigns": ["جهش P/E بازار به بالای ۳۰ و ارزش بازار به نقدینگی بیش از ۲.۵ برابر نرمال", "واگرایی شدید شاخص کل و هم‌وزن در سقف", "لغو عرضه دارا دوم، رشد نرخ بین‌بانکی و قفل صف فروش"],
+      "keyDifferences": "در مرداد ۹۹ حباب ارزش‌گذاری تاریخی (P/E بالای ۳۰) وجود داشت؛ اگر P/E فعلی زیر ۸ است، جنس ریسک کاملاً متفاوت است."
+    },
+    {
+      "id": "1402_ordibehesht_shock",
+      "label": "اصلاح تند اردیبهشت ۱۴۰۲",
+      "period": "اردیبهشت تا تیر ۱۴۰۲",
+      "kind": "correction",
+      "maxDdNominal": -22,
+      "maxDdRealUsd": -19,
+      "outcome30d": -14,
+      "outcome90d": -20,
+      "vec": [78, 52, 80, 84, 82, 42, 8
