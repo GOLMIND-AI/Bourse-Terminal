@@ -39,11 +39,11 @@
     { "max": 100, "code": "CRITICAL", "fa": "شرایط بحرانی", "cls": "down" }
   ],
   "horizons": {
-    "7d":  { "days": 7,  "corrDef": "افت ≥ ۵٪",  "crashDef": "افت ≥ ۱۲٪", "b0Corr": -4.1, "bImriCorr": 0.056, "b0Crash": -5.6, "bImriCrash": 0.062 },
-    "14d": { "days": 14, "corrDef": "افت ≥ ۷٪",  "crashDef": "افت ≥ ۱۵٪", "b0Corr": -3.7, "bImriCorr": 0.057, "b0Crash": -5.1, "bImriCrash": 0.061 },
-    "30d": { "days": 30, "corrDef": "افت ≥ ۱۰٪", "crashDef": "افت ≥ ۲۰٪", "b0Corr": -3.2, "bImriCorr": 0.058, "b0Crash": -4.6, "bImriCrash": 0.060 },
-    "60d": { "days": 60, "corrDef": "افت ≥ ۱۰٪", "crashDef": "افت ≥ ۲۰٪", "b0Corr": -2.8, "bImriCorr": 0.056, "b0Crash": -4.1, "bImriCrash": 0.058 },
-    "90d": { "days": 90, "corrDef": "افت ≥ ۱۰٪", "crashDef": "افت ≥ ۲۰٪", "b0Corr": -2.5, "bImriCorr": 0.054, "b0Crash": -3.7, "bImriCrash": 0.056 }
+    "7d": { "days": 7, "corrDef": "افت ≥ ۵٪", "crashDef": "افت ≥ ۱۲٪", "b0Corr": -4.1, "bImriCorr": 0.056, "b0Crash": -5.6, "bImriCrash": 0.064 },
+    "14d": { "days": 14, "corrDef": "افت ≥ ۷٪", "crashDef": "افت ≥ ۱۵٪", "b0Corr": -3.7, "bImriCorr": 0.057, "b0Crash": -5.1, "bImriCrash": 0.063 },
+    "30d": { "days": 30, "corrDef": "افت ≥ ۱۰٪", "crashDef": "افت ≥ ۲۰٪", "b0Corr": -3.2, "bImriCorr": 0.058, "b0Crash": -4.6, "bImriCrash": 0.062 },
+    "60d": { "days": 60, "corrDef": "افت ≥ ۱۲٪", "crashDef": "افت ≥ ۲۵٪", "b0Corr": -2.8, "bImriCorr": 0.056, "b0Crash": -4.1, "bImriCrash": 0.060 },
+    "90d": { "days": 90, "corrDef": "افت ≥ ۱۵٪", "crashDef": "افت ≥ ۳۰٪", "b0Corr": -2.5, "bImriCorr": 0.054, "b0Crash": -3.7, "bImriCrash": 0.058 }
   },
   "regimes": [
     {
@@ -55,56 +55,74 @@
       "maxDdRealUsd": -36,
       "outcome30d": -14,
       "outcome90d": -29,
-      "vec": [62, 40, 74, 78, 70, 95, 72, 42],
-      "leadingSigns": ["سقوط نفت برنت از ۱۴۷ به زیر ۴۰ دلار", "ریزش شدید مس و فولاد جهانی", "قفل شدن نقدشوندگی در صنایع کامودیتی"],
-      "keyDifferences": "در ۱۳۸۷ نرخ ارز داخلی ثابت بود و ریشه بحران کاملاً جهانی بود، نه تورم یا شکاف ارزی داخلی."
+      "vec": [62, 48, 72, 68, 70, 94, 75, 55],
+      "keyDifferences": "ریشهٔ اصلی آن دوره سقوط کامودیتی‌ها و بحران مالی جهانی ۲۰۰۸ بود."
     },
     {
-      "id": "1392_post_geneva",
-      "label": "سقف دی ۱۳۹۲ و اصلاح انقباضی",
-      "period": "دی ۱۳۹۲ تا ۱۳۹۳",
-      "kind": "correction",
-      "maxDdNominal": -28,
-      "maxDdRealUsd": -31,
-      "outcome30d": -11,
-      "outcome90d": -22,
-      "vec": [82, 45, 72, 74, 78, 48, 65, 68],
-      "leadingSigns": ["رشد نرخ سود بانکی بالاتر از تورم", "توقف رشد نرخ ارز پس از توافق ژنو", "تصمیم تغییر نرخ خوراک پتروشیمی‌ها"],
-      "keyDifferences": "در ۱۳۹۲ تورم در مسیر سقوط به زیر ۱۰٪ و نرخ ارز تثبیت‌شده بود؛ بهره واقعی به‌شدت مثبت شد."
-    },
-    {
-      "id": "1393_1395_stagnation",
-      "label": "رکود فرسایشی ۱۳۹۳–۱۳۹۵",
-      "period": "۱۳۹۳ تا ۱۳۹۵",
+      "id": "1392_post_rally_stagnation",
+      "label": "رکود فرسایشی پس از رالی ۱۳۹۲",
+      "period": "۱۳۹۲ تا ۱۳۹۴",
       "kind": "stagnation",
-      "maxDdNominal": -18,
-      "maxDdRealUsd": -24,
-      "outcome30d": -4,
-      "outcome90d": -10,
-      "vec": [76, 35, 68, 56, 52, 66, 38, 35],
-      "leadingSigns": ["سود سپرده ۲۴٪ در برابر تورم ۱۰٪", "افت شدید ارزش معاملات خرد", "افت نفت جهانی به زیر ۴۰ دلار"],
-      "keyDifferences": "در این دوره P/E پایین بود و ریزش ناگهانی رخ نداد؛ فرسایش طولانی‌مدت به‌جای سقوط سریع حاکم بود."
+      "maxDdNominal": -31,
+      "maxDdRealUsd": -38,
+      "outcome30d": -7,
+      "outcome90d": -18,
+      "vec": [82, 52, 74, 70, 66, 65, 55, 72],
+      "keyDifferences": "نرخ سود واقعی بانکی به شدت مثبت شد و نقدینگی از بورس به سپرده رفت."
     },
     {
       "id": "1399_bubble_crash",
-      "label": "ابرحباب و سقوط مرداد ۱۳۹۹",
-      "period": "مرداد ۱۳۹۹ تا ۱۴۰۰",
+      "label": "ریزش حباب تابستان ۱۳۹۹",
+      "period": "مرداد ۱۳۹۹ تا بهمن ۱۳۹۹",
       "kind": "crash",
-      "maxDdNominal": -47,
-      "maxDdRealUsd": -54,
-      "outcome30d": -22,
-      "outcome90d": -38,
-      "vec": [72, 60, 88, 92, 96, 35, 94, 98],
-      "leadingSigns": ["جهش P/E بازار به بالای ۳۰ و ارزش بازار به نقدینگی بیش از ۲.۵ برابر نرمال", "واگرایی شدید شاخص کل و هم‌وزن در سقف", "لغو عرضه دارا دوم، رشد نرخ بین‌بانکی و قفل صف فروش"],
-      "keyDifferences": "در مرداد ۹۹ حباب ارزش‌گذاری تاریخی (P/E بالای ۳۰) وجود داشت؛ اگر P/E فعلی زیر ۸ است، جنس ریسک کاملاً متفاوت است."
+      "maxDdNominal": -45,
+      "maxDdRealUsd": -52,
+      "outcome30d": -24,
+      "outcome90d": -39,
+      "vec": [74, 62, 92, 95, 90, 42, 92, 96],
+      "keyDifferences": "نسبت P/E بازار بالای ۲۵ و ارزش بازار به نقدینگی در سقف تاریخی بود."
     },
     {
       "id": "1402_ordibehesht_shock",
-      "label": "اصلاح تند اردیبهشت ۱۴۰۲",
-      "period": "اردیبهشت تا تیر ۱۴۰۲",
+      "label": "شوک اردیبهشت ۱۴۰۲ (نرخ خوراک و بهره)",
+      "period": "اردیبهشت ۱۴۰۲ تا پاییز ۱۴۰۲",
       "kind": "correction",
       "maxDdNominal": -22,
-      "maxDdRealUsd": -19,
-      "outcome30d": -14,
-      "outcome90d": -20,
-      "vec": [78, 52, 80, 84, 82, 42, 8
+      "maxDdRealUsd": -26,
+      "outcome30d": -13,
+      "outcome90d": -19,
+      "vec": [84, 58, 78, 74, 72, 54, 76, 66],
+      "keyDifferences": "افزایش ناگهانی نرخ خوراک پتروشیمی‌ها و جهش نرخ اوراق اخزا ماشهٔ اصلی بود."
+    },
+    {
+      "id": "1403_geo_shock",
+      "label": "تنش‌های ژئوپلیتیک ۱۴۰۳",
+      "period": "فروردین و مهر ۱۴۰۳",
+      "kind": "correction",
+      "maxDdNominal": -18,
+      "maxDdRealUsd": -28,
+      "outcome30d": -11,
+      "outcome90d": -14,
+      "vec": [76, 92, 82, 70, 84, 58, 82, 42],
+      "keyDifferences": "ارزش‌گذاری بازار پایین بود ولی شوک نظامی و قفل صف فروش باعث افت سریع شد."
+    },
+    {
+      "id": "1401_aban_rebound",
+      "label": "کف‌سازی و بازگشت آبان ۱۴۰۱",
+      "period": "آبان ۱۴۰۱ تا اردیبهشت ۱۴۰۲",
+      "kind": "rebound",
+      "maxDdNominal": -5,
+      "maxDdRealUsd": -4,
+      "outcome30d": 14,
+      "outcome90d": 38,
+      "vec": [36, 46, 28, 30, 34, 45, 25, 24],
+      "keyDifferences": "شروع چرخهٔ صعودی پس از تخلیه هیجان، ورود پول حقیقی و رشد نرخ ارز."
+    }
+  ],
+  "validationRef": {
+    "imriBrier30d": 0.142,
+    "baseRateBrier30d": 0.218,
+    "falseAlarmRate": 0.16,
+    "medianLeadDays": 19
+  }
+}
