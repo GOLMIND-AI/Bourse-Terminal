@@ -719,12 +719,12 @@
 
     const rebHtml = R.imoi.checks.map((c) => `<div class="chk ${c.ok ? 'g' : ''}">${c.ok ? '✓' : '○'} ${esc(c.label)} <span class="sub">(${esc(c.val)})</span></div>`).join('');
 
-    const gMetrics = STATE.global && STATE.global.ok ? Object.values(STATE.global.metrics).filter(Boolean) : [];
+    const gMetrics = (STATE.global && STATE.global.ok && STATE.global.metrics) ? Object.values(STATE.global.metrics).filter(Boolean) : [];
     const gHtml = gMetrics.length
       ? gMetrics.map((m) => `<div class="kv"><span>${esc(m.label)}</span><b class="${m.chg5d >= 0 ? 'up' : 'down'}">${m.price} (${fpct(m.chg5d)} ۵روزه)</b></div>`).join('')
       : '<div class="sub">داده جهانی دریافت نشد؛ آدرس Worker نسخه ۴ را در بخش تنظیمات پایین چک کن.</div>';
 
-    const nItems = STATE.news && STATE.news.ok ? STATE.news.items.slice(0, 12) : [];
+    const nItems = (STATE.news && STATE.news.ok && Array.isArray(STATE.news.items)) ? STATE.news.items.slice(0, 12) : [];
     const nHtml = nItems.length
       ? nItems.map((it) => {
           const pT = it.publishedAt ? new Date(it.publishedAt).toLocaleDateString('fa-IR') : 'نامشخص';
