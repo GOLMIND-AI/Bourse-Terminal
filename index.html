@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GOLIX">
-  <link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=1">
+<link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=1">
 <link rel="shortcut icon" type="image/png" href="icon.png?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=1">
 <link rel="manifest" href="manifest.json">
@@ -112,7 +112,6 @@ footer{text-align:center;font-size:11px;color:var(--mute);margin-top:14px;line-h
 @media(max-width:940px){.g2,.main{grid-template-columns:1fr}canvas{height:240px}}
 @media(max-width:600px){#tbl{min-width:0}#tbl th:nth-child(5),#tbl td:nth-child(5),#tbl th:nth-child(6),#tbl td:nth-child(6){display:none}}
 @media(max-width:480px){body{padding:10px}h1{font-size:18px}.val{font-size:16px}.card{padding:11px}}
-  /* === GOLIX v1.1: هدر شیک، زنگوله هشدار و تنظیمات کشویی === */
 .ib-mini{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:1px solid #14805f;background:rgba(11,42,34,.85);color:#a7f3d0;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap}
 .ib-mini:hover{filter:brightness(1.15)}
 .bell-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#121d38;color:#f1f5ff;font-size:15px;cursor:pointer;touch-action:manipulation}
@@ -193,7 +192,6 @@ details.cfg-acc[open]>summary .chev{transform:rotate(180deg);color:var(--accent)
   <button data-t="guide"><span class="ic">📖</span><span>راهنما</span></button>
 </div>
 
-<!-- ========== تب ۱: سیگنال‌ها (پیشنهاد طلایی + تابلوخوانی لحظه‌ای + اسکنر سوئینگ + رادار خروج) ========== -->
 <div class="tp" id="tp-sig">
   <div id="goldWrap"></div>
 
@@ -224,7 +222,6 @@ details.cfg-acc[open]>summary .chev{transform:rotate(180deg);color:var(--accent)
   </div>
 </div>
 
-<!-- ========== تب ۲: تحلیل و بازار (جدول + نمودار و ۵ سطر + ماشین‌حساب + دفترچه و کنترل ریسک) ========== -->
 <div class="tp" id="tp-ana">
   <div class="main">
     <div class="col">
@@ -276,7 +273,6 @@ details.cfg-acc[open]>summary .chev{transform:rotate(180deg);color:var(--accent)
   </div>
 </div>
 
-<!-- ========== تب ۳: تنظیمات و اتصال سرور ========== -->
 <div class="tp" id="tp-cfg">
   <div class="cfg-bar">
     <span>منوهای تنظیمات (کشویی)</span>
@@ -372,7 +368,7 @@ details.cfg-acc[open]>summary .chev{transform:rotate(180deg);color:var(--accent)
     </div>
   </details>
 </div>
-<!-- ========== تب ۴: راهنما ========== -->
+
 <div class="tp" id="tp-guide">
   <div class="card gd">
     <h2>📖 دفترچه راهنمای کامل و سادهٔ GOLIX (نسخه ۱.۲)</h2>
@@ -433,9 +429,6 @@ details.cfg-acc[open]>summary .chev{transform:rotate(180deg);color:var(--accent)
   <b>GOLIX v1.2</b> · داده: TSETMC + نوبیتکس/TGJU | کارگزاری متصل: IBTrader<br>
   این سیستم یک دستیار تحلیلی هوشمند است و تضمین قطعی سود ندارد؛ همیشه با حد ضرر (SL) و حجم مدیریت‌شده معامله کن.
 </footer>
-  <b>GOLIX v1.0</b> · داده: TSETMC + نوبیتکس/TGJU | کارگزاری متصل: IBTrader<br>
-  این سیستم یک دستیار تحلیلی شخصی است و تضمین سود ندارد؛ همیشه با حد ضرر و حجم مدیریت‌شده معامله کن.
-</footer>
 </div>
 
 <script>
@@ -452,7 +445,6 @@ const tmT=()=>new Date().toLocaleTimeString('fa-IR',{timeZone:'Asia/Tehran',hour
 const BTOMAN=1e10,MTOMAN=1e7;
 const IB_URL='https://online.ibtrader.ir/dashboard/stock/basic';
 
-/* ---------- تنظیمات ---------- */
 const CFG=Object.assign(
   {proxy:'',capital:100,risk:1,feeStock:1.25,feeEtf:0.24,minVal:4,minScore:68,alert:true,demo:false,watchMode:'etf_watch'},
   (()=>{try{return JSON.parse(ls.get('gxcfg'))||{}}catch(e){return{}}})()
@@ -529,7 +521,6 @@ $('cfgOpenAll')?.addEventListener('click',()=>document.querySelectorAll('#tp-cfg
 $('cfgCloseAll')?.addEventListener('click',()=>document.querySelectorAll('#tp-cfg details.cfg-acc').forEach(d=>d.open=false));
 setTimeout(()=>{updateCfgChips();renderWatchPicker();},0);
 
-/* ---------- انتقال یک‌کلیکی به IBTrader ---------- */
 function openIB(sym){
   if(sym&&navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(sym).then(()=>{
@@ -539,7 +530,6 @@ function openIB(sym){
   window.open(IB_URL,'golix_ibtrader');
 }
 
-/* ---------- زمان تهران و وضعیت بازار ---------- */
 function tehran(){
   const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'});
   const p={};f.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
@@ -557,7 +547,6 @@ const jdate=ymd=>{
   return new Date(Date.UTC(y,m-1,d,12)).toLocaleDateString('fa-IR-u-ca-persian',{timeZone:'UTC',month:'short',day:'numeric'});
 };
 
-/* ---------- شبکه ---------- */
 const MWQS='market=0&industrialGroup=&paperTypes%5B0%5D=1&paperTypes%5B1%5D=2&paperTypes%5B2%5D=3&paperTypes%5B3%5D=4&paperTypes%5B4%5D=5&paperTypes%5B5%5D=6&paperTypes%5B6%5D=7&paperTypes%5B7%5D=8&paperTypes%5B8%5D=9&showTraded=false&withBestLimits=true&hEven=0&RefID=0';
 function apiUrl(kind,arg){
   const px=(CFG.proxy||'').trim().replace(/\/+$/,''),B='https://cdn.tsetmc.com/api';
@@ -593,7 +582,6 @@ async function J(u,retries=1){
   throw err&&err.message==='Failed to fetch'?new Error('اتصال به سرور ممکن نشد؛ آدرس Worker را در تب تنظیمات بررسی کن.'):err;
 }
 
-/* ---------- داده نمایشی (سهام + اهرمی + طلا برای تست خارج از ساعت بازار) ---------- */
 const DEMO_ITEMS=[
   {s:'اهرم',n:'صندوق اهرمی کاریزما',k:'etf_lev'},{s:'شتاب',n:'صندوق اهرمی آگاه',k:'etf_lev'},
   {s:'عیار',n:'صندوق پشتوانه طلا مفید',k:'etf_gold'},{s:'کهربا',n:'صندوق پشتوانه طلا کاریزما',k:'etf_gold'},
@@ -664,7 +652,6 @@ function demoJitter(){
   });
 }
 
-/* ---------- پارس TSETMC با تفکیک سهام / صندوق اهرمی / صندوق طلا ---------- */
 let ST=[],HIST={},RES=[],CLI={},lastCl=0,MK={},OV=null,IR=null,PST={rows:0};
 const TICKS={},CONFIRM={};
 const OB_W=[0,1,0.78,0.58,0.42,0.3];
@@ -779,7 +766,6 @@ function parseHist(d){
     .filter(r=>r.d&&r.c>0&&r.v>0&&r.h>0&&r.l>0).sort((x,y)=>x.d-y.d);
 }
 
-/* ---------- ردیابی لحظه‌ای تیک‌ها ---------- */
 function recordTicks(){
   const now=Date.now();
   for(let i=0;i<ST.length;i++){
@@ -799,7 +785,6 @@ function tickDelta(S){
   };
 }
 
-/* ---------- اندیکاتورها ---------- */
 const sma=(a,p)=>a.length<p?null:a.slice(-p).reduce((s,x)=>s+x,0)/p;
 function emaArr(a,p){const k=2/(p+1);let e=a[0];const o=[e];for(let i=1;i<a.length;i++){e=a[i]*k+e*(1-k);o.push(e)}return o}
 function rsi(c,p=14){
@@ -810,7 +795,7 @@ function rsi(c,p=14){
 }
 function atr(H,p=14){
   if(H.length<p+1)return null;let a=0;
-  for(let i=1;i<H.length;i++){const tr=Math.max(H[i].h-H[i].l,Math.abs(H[i].h-H[i-1].c),Math.abs(H[i].l-H[i-1].c));a=i<=p?a+tr/p:(a*(p-1)+tr)/p}
+  for(let i=1;i<H.length;i++){const tr=Math.max(H[i].h-H[i].l,Math.abs(H[i].h-H[i].c),Math.abs(H[i].l-H[i].c));a=i<=p?a+tr/p:(a*(p-1)+tr)/p}
   return a;
 }
 function macdHist(c){if(c.length<35)return null;const e12=emaArr(c,12),e26=emaArr(c,26),m=e12.map((v,i)=>v-e26[i]),s=emaArr(m,9),n=m.length;return{h:m[n-1]-s[n-1],hp:m[n-2]-s[n-2]}}
@@ -821,7 +806,6 @@ function histFor(S){
   return rows;
 }
 
-/* ---------- کنترل ریسک (مثل GOLBIT) ---------- */
 let JR=(()=>{try{return JSON.parse(ls.get('gxjr'))||[]}catch(e){return[]}})();
 const saveJ=()=>ls.set('gxjr',JSON.stringify(JR.slice(-200)));
 function riskState(){
@@ -836,14 +820,12 @@ function riskState(){
   return{openCnt:open.length,todayR,streak,locked:reasons.length>0,reasons};
 }
 
-/* ---------- موتور دوقلوی GOLIX v1.2: ۱) نوسان‌گیری لحظه‌ای + ۲) شکار مثبت فردا و سوئینگ ---------- */
 function analyze(S,rk){
   const F=flow(S),D=tickDelta(S),ms=marketState(),H=histFor(S);
   const TG=[],SG=[],EG=[],reasons=[],warns=[];
   const gate=(a,name,ok,val)=>a.push({name,ok,val});
   const feePct=feePctOf(S),fee=S.last*(feePct/100);
 
-  // ===== موتور ۱: شکار لحظه‌ای صندوق‌های اهرمی، طلا و نوسان سریع =====
   const minV=CFG.minVal*BTOMAN,perBuyM=F?F.perBuy/MTOMAN:0,perSellM=F?F.perSell/MTOMAN:0;
   const roomCap=Math.max(0,S.maxL-S.last),roomCapPct=(roomCap/S.last)*100;
   const minRoomPct=feePct+(S.kind==='stock'?1.15:1.35);
@@ -879,7 +861,6 @@ function analyze(S,rk){
   if(S.gapPct>=0.9)reasons.push('شکاف مثبت آخرین به پایانی ('+pct(S.gapPct)+')؛ نشانه تقاضای قوی');
   if(S.bVolRatio!=null&&S.bVolRatio<.4&&S.pct>1.2){tTape-=.2;warns.push('حجم مبنا هنوز پر نشده ('+fa(S.bVolRatio*100,0)+'٪)')}
 
-  // برنامه آماده نوسان‌گیری لحظه‌ای (مخصوصاً برای صندوق اهرمی و طلا)
   const tEntry=S.last,tMaxEntry=Math.round(S.last*1.003);
   const tSlPct=S.kind==='etf_lev'?0.018:S.kind==='etf_gold'?0.014:0.015;
   let tSl=Math.round(Math.min(S.last*(1-tSlPct),Math.max(S.lo*0.997,S.last*0.975)));
@@ -906,13 +887,11 @@ function analyze(S,rk){
   const tapeScore=Math.round(clamp(50+50*tapeRaw,0,100));
   const tapeValid=TG.every(g=>g.ok)&&tapeScore>=CFG.minScore&&tNet1>=0.8&&!rk.locked;
 
-  // ===== گیت‌های هشدار خروج / فروش =====
   gate(EG,'نقدشوندگی کافی',S.val>=minV*.5&&S.cnt>=80,fa(S.val/BTOMAN,1)+' م.ت');
   gate(EG,'صف خرید قفل نیست',!S.buyQ,S.buyQ?'صف خرید':'عادی');
   const sellFlow=(F&&(F.power<=0.82||F.netShare<=-0.045))||S.sellQ||(S.gapPct<=-1.1&&S.pct<0);
   gate(EG,'تایید خروج پول / فشار عرضه',sellFlow,F?'قدرت '+fa(F.power,2)+' | خالص '+fa(F.net/BTOMAN,1)+' م.ت':pct(S.gapPct));
 
-  // ===== موتور ۲: اسکنر سوئینگ و شکار سهم‌های مستعد مثبت فردا (۱ تا ۵ روز) =====
   if(!H||H.length<35){
     gate(SG,'تاریخچه روزانه (≥۳۵ روز)',false,H?fa(H.length)+' روز':'در حال دریافت...');
     return{S,F,H:null,tapeScore,tapeValid,tapePlan,swingScore:tapeScore,swingValid:false,golden:false,sellScore:100-tapeScore,sellValid:false,tabloOnly:true,TG,SG,EG,layers:[],reasons,warns,plan:null,r:null,volx:null,tmrScore:tapeScore};
@@ -926,20 +905,17 @@ function analyze(S,rk){
   const sup5=Math.min(...H.slice(-6,-1).map(x=>x.l));
   const distE20=(last-e20)/A,atrPct=(A/last)*100;
 
-  // لایه ۱: ساختار و روند
   let lStruct=(last>e20?.35:-.35)+(e9>e20?.25:-.25)+(e20>s50?.25:-.25)+(e20>e20Prev?.15:-.15);
   if(last>e20&&distE20<=1.2&&c[n-3]>last*1.003){lStruct+=.22;reasons.push('پولبک تمیز به EMA20 در روند صعودی')}
   if(last<e20&&last<sup5*1.004){lStruct-=.25;warns.push('شکست حمایت ۵ روزه زیر EMA20')}
   lStruct=clamp(lStruct,-1,1);
 
-  // لایه ۲: پرایس اکشن کندل
   const bar=H[n],body=Math.abs(bar.c-bar.o),brng=Math.max(1,bar.h-bar.l),dnW=Math.min(bar.o,bar.c)-bar.l,upW=bar.h-Math.max(bar.o,bar.c);
   let lPa=((bar.c-bar.l)/brng-.5)*.6;
   if(dnW>=2*Math.max(body,.1*brng)&&dnW/brng>=.55){lPa+=.45;reasons.push('پین‌بار حمایتی صعودی')}
   if(upW>=2*Math.max(body,.1*brng)&&upW/brng>=.55){lPa-=.45;warns.push('فتیله فروش سنگین در سقف')}
   lPa=clamp(lPa,-1,1);
 
-  // لایه ۳: مومنتوم + تشخیص واگرایی سقف (ضدتله)
   let lMom=r>=42&&r<=64?.8:r>64&&r<=70?.25:r>70&&r<=76?-.6:r>76?-1:r>=32?.25:-.35;
   if(rPrev!=null&&r>rPrev+1&&r<68)lMom+=.15;
   if(rPrev!=null&&r<rPrev-2&&r>58){lMom-=.25;warns.push('افت مومنتوم RSI در ناحیه بالا')}
@@ -955,7 +931,6 @@ function analyze(S,rk){
     if(peakR!=null&&peakR>=68&&peakR-r>=6){divBad=true;warns.push('واگرایی منفی سقف (RSI '+fa(peakR,0)+'→'+fa(r,0)+')')}
   }
 
-  // لایه ۴: حجم مشکوک فقط روی کندل صعودی واقعی (رفع باگ حجم منفی)
   const volx=ms.k==='open'?S.vol/ms.frac/av20:S.vol/av20;
   const greenCandle=bar.c>=bar.o&&S.pct>=0&&S.gapPct>=-0.25;
   let lVol=0;
@@ -968,7 +943,6 @@ function analyze(S,rk){
   }
   lVol=clamp(lVol,-1,1);
 
-  // شاخص احتمال مثبت فردا (مومنتوم پایانی + پول هوشمند + بسته شدن نزدیک سقف)
   const tmrRaw=clamp(clamp(S.gapPct/1.6,-1,1)*0.32+((posDay-0.5)*2)*0.20+clamp(tFlow,-1,1)*0.30+lVol*0.18,-1,1);
   const tmrScore=Math.round(clamp(50+50*tmrRaw,0,100));
 
@@ -981,7 +955,6 @@ function analyze(S,rk){
     {name:'پرایس اکشن و عمق ۵ سطر',w:10,v:clamp(lPa*.5+tBook*.5,-1,1),txt:S.hasBL?fa(S.obRatio*100,0)+'٪ تقاضا':'—'},
   ];
 
-  // برنامه معامله سوئینگ با تخمین روزهای نگهداری بر اساس دامنه نوسان واقعی
   const entry=last,maxEntry=Math.round(last*1.004);
   let sl=last-1.25*A;
   if(sup5<last*.992&&sup5>sl*.965)sl=sup5-.12*A;
@@ -1011,7 +984,6 @@ function analyze(S,rk){
   let swingScore=Math.round(clamp(50+50*(sc/sw)-conflict*4,0,100));
   const sellScore=Math.round(clamp(100-swingScore,0,100));
 
-  // گیت‌های ایمنی سخت‌گیرانه اسکنر سوئینگ
   gate(SG,'نقدشوندگی و معامله کافی',S.val>=minV&&S.cnt>=150,fa(S.val/BTOMAN,1)+' م.ت');
   gate(SG,'قابل خرید (قفل صف و نزدیک سقف نیست)',!S.buyQ&&!S.nearMax&&!S.sellQ,S.buyQ?'صف خرید':S.sellQ?'صف فروش':S.nearMax?'چسبیده سقف':'آزاد');
   gate(SG,'تایید مستقل (≥ ۳ لایه هم‌جهت)',aligned>=3&&conflict<=1,fa(aligned)+' موافق / '+fa(conflict)+' مخالف');
@@ -1027,7 +999,7 @@ function analyze(S,rk){
   const plan={entry,maxEntry,sl,tp1,tp2,net1,net2,rr1,rr2,risk,riskPct:(risk/last)*100,atrPct,feePct,shares,cost:shares*last,R20,S20,sup5,e20,s50,d1,d2,holdTxt};
   return{S,F,H,tapeScore,tapeValid,tapePlan,swingScore,swingValid,golden,sellScore,sellValid,tabloOnly:false,TG,SG,EG,layers,reasons,warns,plan,r,volx,tmrScore};
 }
-/* ---------- خط لوله داده ---------- */
+
 let busy=false,histBusy=false,sel=null,errMsg='';
 const pick=new Set((()=>{try{return JSON.parse(ls.get('gxwatch'))||[]}catch(e){return[]}})());
 const watchSave=()=>ls.set('gxwatch',JSON.stringify([...pick]));
@@ -1168,7 +1140,6 @@ function analyzeAll(){
   renderSignals();renderTable();renderDetail();renderRisk();
 }
 
-/* ---------- سیستم هشدار (صدا همیشه فعال + ثبت در زنگوله بدون پاپ‌آپ مزاحم) ---------- */
 const AL={ctx:null,seen:new Set(),on:CFG.alert,lastBeep:0};
 let AL_HIST=(()=>{try{return JSON.parse(ls.get('gxalerts'))||[]}catch(e){return[]}})();
 const saveAlerts=()=>ls.set('gxalerts',JSON.stringify(AL_HIST.slice(0,50)));
@@ -1254,7 +1225,7 @@ function alertLabel(){$('alertBtn').textContent='صدای هشدار: '+(AL.on?'
 $('alertBtn').addEventListener('click',()=>{AL.on=!AL.on;CFG.alert=AL.on;saveCfg();alertLabel();if(AL.on){audioCtx();beep('ok',true);}});
 $('testBtn').addEventListener('click',()=>{audioCtx();alertNow('🔔 تست GOLIX','صدا پخش شد و این هشدار بدون مزاحمت داخل زنگولهٔ بالا ثبت شد.','gold','gold','','',true);});
 alertLabel();renderBell();
-/* ---------- دفترچه سیگنال و ارزیابی خودکار ---------- */
+
 function logSignal(r,src){
   if(JR.some(e=>e.code===r.S.code&&e.status==='open'))return;
   const p=r.plan;
@@ -1319,7 +1290,6 @@ function renderJournal(){
 }
 $('jClear').addEventListener('click',()=>{if(confirm('کل دفترچه سیگنال پاک شود؟')){JR=[];saveJ();renderJournal();renderRisk();analyzeAll()}});
 
-/* ---------- رندر رابط کاربری ---------- */
 function kvAdd(body,k,v,cls){const r=mk('div','kv');r.append(mk('span','',k),mk('b',cls||'',v));body.append(r)}
 function renderMarket(){
   const ms=marketState();
@@ -1364,7 +1334,6 @@ function renderSignals(){
   const swings=scoped.filter(r=>r.swingValid).sort((a,b)=>b.swingScore-a.swingScore);
   const sells=scoped.filter(r=>r.sellValid).sort((a,b)=>b.sellScore-a.sellScore);
 
-  // 🌟 پیشنهاد طلایی (بالاترین درجه اطمینان)
   if(golds.length){
     const c=mk('div','card goldCard'),g0=golds[0],p=g0.plan;
     const ph=mk('div','ph');ph.append(mk('h3','','🌟 پیشنهاد طلایی GOLIX (بالاترین اطمینان · هم‌جهتی دو موتور)'),mk('span','badge gold',fa(golds.length)+' موقعیت'));
@@ -1381,7 +1350,6 @@ function renderSignals(){
     br.append(b1,bBuy,b2);c.append(br);gw.append(c);
   }
 
-  // ⚡ موتور ۱: نوسان‌گیری لحظه‌ای (صندوق اهرمی / طلا / سهام منتخب)
   $('tapeBadge').className='badge '+(tapes.length?'long':'neutral');
   $('tapeBadge').textContent=tapes.length?fa(tapes.length)+' سیگنال فعال':'صبر (بدون سیگنال)';
   const topT=tapes[0]||scoped.slice().sort((a,b)=>b.tapeScore-a.tapeScore)[0];
@@ -1415,7 +1383,6 @@ function renderSignals(){
     }
   }
 
-  // 🧠 موتور ۲: شکار مثبت فردا و سوئینگ (۱ تا ۵ روز)
   const full=scoped.filter(r=>!r.tabloOnly);
   $('swingBadge').className='badge '+(swings.length?'long':'neutral');
   $('swingBadge').textContent=swings.length?fa(swings.length)+' سیگنال سوئینگ':full.length?'صبر (بدون سیگنال)':'در حال دریافت تاریخچه...';
@@ -1450,7 +1417,6 @@ function renderSignals(){
     }
   }
 
-  // 🚨 رادار فروش و هشدار خروج
   $('sellBadge').className='badge '+(sells.length?'short':'neutral');
   $('sellBadge').textContent=fa(sells.length)+' هشدار فروش';
   if(!sells.length){eb.append(mk('div','sub','موردی با خروج پول سنگین در نمادهای فعال دیده نشد.'));}
@@ -1465,6 +1431,7 @@ function renderSignals(){
     eb.append(ml);
   }
 }
+
 function renderTable(){
   const tb=$('tb'),q=normFa($('q').value),cat=$('cat').value,f=$('flt').value;tb.replaceChildren();
   let list=RES.slice();
@@ -1524,7 +1491,6 @@ function renderDetail(){
   if(r.F)kvAdd(box,'قدرت خریدار · سرانه خرید / فروش',fa(r.F.power,2)+' · '+fa(r.F.perBuy/MTOMAN,0)+' م.ت / '+fa(r.F.perSell/MTOMAN,0)+' م.ت',r.F.power>=1.3?'up':r.F.power<.8?'down':'');
   if(S.bVolRatio!=null)kvAdd(box,'پر شدن حجم مبنا',fa(Math.min(S.bVolRatio*100,999),0)+'٪',S.bVolRatio>=1?'up':'gold');
 
-  // جدول ۵ سطر سفارش
   if(S.bl5.length){
     const tbl=mk('table','obtbl');
     tbl.innerHTML='<thead><tr><th>تعداد</th><th>حجم خرید</th><th>قیمت خرید</th><th>قیمت فروش</th><th>حجم فروش</th><th>تعداد</th></tr></thead>';
@@ -1594,7 +1560,6 @@ function drawChart(cv,r){
   }
 }
 
-/* ---------- تب‌ها، عیب‌یابی و حلقه اصلی ---------- */
 const TABS=['sig','ana','cfg','guide'];
 function showTab(t){
   TABS.forEach(x=>{$('tp-'+x).classList.toggle('on',x===t);document.querySelector('#tabs [data-t="'+x+'"]').classList.toggle('on',x===t)});
@@ -1629,6 +1594,6 @@ refresh();loop();
 window.addEventListener('online',()=>refresh());
 window.addEventListener('resize',()=>{if(sel)renderDetail()});
 </script>
-  <script src="imri-engine.js?v=1"></script>
+<script src="imri-engine.js?v=1"></script>
 </body>
 </html>
