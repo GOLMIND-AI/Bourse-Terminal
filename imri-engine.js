@@ -11,7 +11,7 @@
   const LS_URL   = 'gx_imri_worker_v1';
   const LS_AL    = 'gx_imri_alert_v1';
   const LEADERS  = new Set(['فولاد','فملی','فارس','شپنا','شبندر','شستا','وبملت','وتجارت','خودرو','خساپا','کگل','کچاد','نوری','تاپیکو','ذوب']);
-  const DEFAULT_WORKER = 'https://arvan.golijoon68.workers.dev';
+  const DEFAULT_WORKER = '/api';
 
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const sig = (z) => 1 / (1 + Math.exp(-z));
