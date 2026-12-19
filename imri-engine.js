@@ -846,7 +846,7 @@ return { available: true, score, phase, checks };
         <div class="card">
           <div class="ph"><h3>📈 نمودار تاریخی IMRI (قرمز) و فرصت بازگشت (سبز)</h3><span class="sub">${fnum(STATE.daily.length)} روز ثبت‌شده</span></div>
           <canvas id="imriCanvas"></canvas>
-          <div class="note">￼{valRef.imriBrier30d}</b> در برابر مبنای ساده <b>${valRef.baseRateBrier30d}</b> · خطای کاذب: ${fnum(valRef.falseAlarmRate * 100)}٪ · میانه پیش‌تازی: ${fnum(valRef.medianLeadDays)} روز.` : esc(valRef.note || 'مدل تجربی/اکتشافی — هنوز بکتست آماری واقعی روی دیتای تاریخی اجرا نشده است.')}</div>
+          <div class="note">${valRef.calibrated ? ('اعتبارسنجی مرجع: Brier مدل <b>' + valRef.imriBrier30d + '</b> در برابر مبنای ساده <b>' + valRef.baseRateBrier30d + '</b> · خطای کاذب: ' + fnum(valRef.falseAlarmRate * 100) + '٪ · میانه پیش‌تازی: ' + fnum(valRef.medianLeadDays) + ' روز.') : esc(valRef.note || 'مدل تجربی/اکتشافی — هنوز بکتست آماری واقعی روی دیتای تاریخی اجرا نشده است.')}</div>
         </div>
       </div>
 
