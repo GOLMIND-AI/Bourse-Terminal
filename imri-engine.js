@@ -38,8 +38,9 @@
   function workerBase() {
     const saved = (localStorage.getItem(LS_URL) || '').trim();
     if (saved) return saved.replace(/\/+$/, '');
-    const px = (typeof CFG !== 'undefined' && CFG && CFG.proxy) ? String(CFG.proxy).trim() : '';
-    return (px || DEFAULT_WORKER).replace(/\/+$/, '');
+        const px = (typeof CFG !== 'undefined' && CFG && CFG.proxy) ? String(CFG.proxy).trim() : '';
+    const gApi = (typeof window !== 'undefined' && window.GOLIX_API) ? String(window.GOLIX_API).trim() : '';
+    return (px || gApi || DEFAULT_WORKER).replace(/\/+$/, '');
   }
 
   async function fetchJson(url, ms = 11000) {
@@ -81,7 +82,7 @@
       const base = defs[k], ov = STATE.macroOv[k];
       out[k] = {
         ...base,
-        val: (ov != null && Number.isFinite(+ov.val)) ? +ov.val : base.val,
+        val: (ov != null && ov.val !== '' && ov.val != null && Number.isFinite(+ov.val)) ? +ov.val : base.val,
         publishedAt: (ov && ov.publishedAt) ? ov.publishedAt : base.publishedAt,
       };
     }
@@ -220,8 +221,8 @@
     let sc = 45;
     // خروج/ورود پول حقیقی
     if (snap.netBt != null) {
-      if (snap.netBt < -300) { sc += clamp(Math.abs(snap.netBt) / 80, 6, 26); up.push('خروج پول حقیقی (' + fnum(snap.netBt, 0) + ' م.ت)'); }
-      else if (snap.netBt > 300) { sc -= clamp(snap.netBt / 90, 6, 22); dn.push('ورود پول حقیقی (+' + fnum(snap.netBt, 0) + ' م.ت)'); }
+      if (snap.netBt < -300) { sc += clamp(Math.abs(snap.netBt) / 80, 6, 26); up.push('خروج پول حقیقی (' + fnum(snap.netBt, 0) + ' میلیارد)'); }
+  else if (snap.netBt > 300) { sc -= clamp(snap.netBt / 90, 6, 22); dn.push('ورود پول حقیقی (+' + fnum(snap.netBt, 0) + ' میلیارد)'); }
     }
     // قفل صف فروش
     const sqRatio = snap.sq / Math.max(1, snap.n);
@@ -229,7 +230,7 @@
     else if (snap.bq > snap.sq * 1.6 && snap.bq >= 15) { sc -= 10; dn.push('برتری صف‌های خرید (' + fnum(snap.bq) + ' در برابر ' + fnum(snap.sq) + ')'); }
 
     // کوچ پول به طلا هنگام خروج از سهام
-    if (snap.goldNetBt > 80 && snap.netBt < -100) { sc += 10; up.push('کوچ نقدینگی از سهام به صندوق‌های طلا (+' + fnum(snap.goldNetBt, 0) + ' م.ت)'); }
+    if (snap.goldNetBt > 80 && snap.netBt < -100) { sc += 10; up.push('کوچ نقدینگی از سهام به صندوق‌های طلا (+' + fnum(snap.goldNetBt, 0) + ' میلیارد)'); }
 
     // ارزش بازار به نقدینگی
     const mm = M.mcapToM2.val;
@@ -240,7 +241,7 @@
       key: 'liquidity', name: 'نقدینگی و نقدشوندگی', available: true,
       score: Math.round(clamp(sc, 0, 100)),
       driversUp: up, driversDown: dn,
-      detail: 'خالص حقیقی: ' + (snap.netBt >= 0 ? '+' : '') + fnum(snap.netBt, 0) + ' م.ت · ارزش: ' + fnum(snap.valHt, 1) + ' همت · صف فروش: ' + fnum(snap.sq),
+      detail: 'خالص حقیقی: ' + (snap.netBt >= 0 ? '+' : '') + fnum(snap.netBt, 0) + ' میلیارد · ارزش: ' + fnum(snap.valHt, 1) + ' همت · صف فروش: ' + fnum(snap.sq),
     };
   }
 
@@ -327,6 +328,10 @@
   }
 
   function runAnomalyEngine(engMap, snap) {
+    const hasGlobal = !!(STATE.global && STATE.global.ok && STATE.global.metrics);
+    if (!snap.hasTse && !hasGlobal) {
+      return { key: 'anomaly', name: 'تشخیص ناهنجاری', available: false, score: null, driversUp: [], driversDown: [], detail: 'در انتظار داده زنده بازار' };
+    }
     const up = [], dn = [];
     let sc = 25, flags = 0;
     if (snap.hasTse) {
@@ -365,22 +370,38 @@
     if (!regimes.length) return { key: 'historical', name: 'تطبیق الگوی تاریخی', available: false, score: null, driversUp: [], driversDown: [], analogs: [], detail: 'حافظه تاریخی بارگذاری نشده' };
     const valScore = clamp((M.peMarket.val - 4) * 4.5 + (M.mcapToM2.val - 0.6) * 28, 10, 98);
     const curVec = [
-      engMap.macro.score ?? 50, engMap.political.score ?? 50, engMap.liquidity.score ?? 50,
-      engMap.structure.score ?? 50, engMap.sentiment.score ?? 50, engMap.global.score ?? 50,
-      engMap.anomaly.score ?? 35, valScore,
-    ];
-    const scored = regimes.map((rg) => {
-      const v = rg.vec || [];
-      let dot = 0, na = 0, nb = 0, dist2 = 0;
-      for (let i = 0; i < curVec.length; i++) {
-        const a = curVec[i], b = v[i] ?? 50;
-        dot += a * b; na += a * a; nb += b * b; dist2 += (a - b) * (a - b);
-      }
-      const cos = (na && nb) ? dot / (Math.sqrt(na) * Math.sqrt(nb)) : 0;
-      const prox = 1 - Math.min(1, Math.sqrt(dist2 / curVec.length) / 65);
-      const sim = Math.round(clamp((cos * 0.55 + prox * 0.45) * 100, 0, 99));
-      return { ...rg, sim };
-    }).sort((a, b) => b.sim - a.sim);
+  engMap.macro.score, engMap.political.score, engMap.liquidity.score,
+  engMap.structure.score, engMap.sentiment.score, engMap.global.score,
+  engMap.anomaly.score, valScore,
+];
+const validDims = curVec.filter((x) => Number.isFinite(x)).length;
+if (validDims < 3) {
+  return { key: 'historical', name: 'تطبیق الگوی تاریخی', available: false, score: null, driversUp: [], driversDown: [], analogs: [], detail: 'داده کافی برای تطبیق تاریخی نیست' };
+}
+const scored = regimes.map((rg) => {
+  const v = rg.vec || [];
+  const pairs = [];
+  let dist2 = 0;
+  for (let i = 0; i < curVec.length; i++) {
+    if (!Number.isFinite(curVec[i]) || !Number.isFinite(v[i])) continue;
+    pairs.push([curVec[i], v[i]]);
+    dist2 += (curVec[i] - v[i]) ** 2;
+  }
+  const used = pairs.length || 1;
+  const prox = clamp(1 - Math.sqrt(dist2 / used) / 55, 0, 1);
+  let simRatio = prox;
+  if (pairs.length >= 4) {
+    const ma = pairs.reduce((s, p) => s + p[0], 0) / pairs.length;
+    const mb = pairs.reduce((s, p) => s + p[1], 0) / pairs.length;
+    let num = 0, da = 0, db = 0;
+    for (const [a, b] of pairs) { num += (a - ma) * (b - mb); da += (a - ma) ** 2; db += (b - mb) ** 2; }
+    if (da > 0 && db > 0) {
+      const pearson = num / Math.sqrt(da * db);
+      simRatio = prox * 0.70 + ((pearson + 1) / 2) * 0.30;
+    }
+  }
+  return { ...rg, sim: Math.round(clamp(simRatio * 100, 0, 99)) };
+}).sort((a, b) => b.sim - a.sim);
 
     const top3 = scored.slice(0, 3);
     let riskW = 0, wSum = 0;
@@ -409,16 +430,19 @@
     const add = (label, ok, val, w) => checks.push({ label, ok, val, w });
     add('کاهش فشار صف فروش (< ۸٪ بازار)', snap.hasTse && (snap.sq / Math.max(1, snap.n)) < 0.08, snap.hasTse ? fnum(snap.sq) + ' نماد' : 'بدون داده', 14);
     add('تخلیه هیجان منفی (مثبت شدن یا تعادل پهنا)', snap.hasTse && (snap.up / Math.max(1, snap.n)) >= 0.48, snap.hasTse ? fnum((snap.up / Math.max(1, snap.n)) * 100, 0) + '٪ مثبت' : 'بدون داده', 14);
-    add('بهبود ورود پول حقیقی به سهام', snap.hasTse && snap.netBt > 100, snap.hasTse ? (snap.netBt >= 0 ? '+' : '') + fnum(snap.netBt, 0) + ' م.ت' : 'بدون داده', 16);
+    add('بهبود ورود پول حقیقی به سهام', snap.hasTse && snap.netBt > 100, snap.hasTse ? (snap.netBt >= 0 ? '+' : '') + fnum(snap.netBt, 0) + ' میلیارد' : 'بدون داده', 16);
     add('رشد قدرت خریدار حقیقی (≥ ۱٫۱۵)', snap.hasTse && snap.avgPower != null && snap.avgPower >= 1.15, fnum(snap.avgPower, 2), 12);
     add('کاهش واگرایی شاخص کل و هم‌وزن', snap.hasTse && snap.eqAvgPct >= snap.topAvgPct - 0.35 && snap.eqAvgPct > 0, snap.hasTse ? fpct(snap.eqAvgPct) : 'بدون داده', 12);
     add('بهبود وضعیت صنایع پیشرو', snap.hasTse && snap.leaderCnt >= 5 && snap.leaderAvg >= 0.5, snap.hasTse ? fpct(snap.leaderAvg) : 'بدون داده', 10);
     add('جذابیت ارزش‌گذاری بنیادی (P/E ≤ ۶٫۸)', M.peMarket.val <= 6.8, 'P/E ' + fnum(M.peMarket.val, 1), 12);
     add('کاهش فشار اوراق اخزا یا نسبت M2 پایین', M.akhzaYield.val <= 32 || M.mcapToM2.val <= 0.9, 'اخزا ' + fnum(M.akhzaYield.val, 1) + '٪', 10);
 
-    const score = Math.round(checks.reduce((a, c) => a + (c.ok ? c.w : 0), 0));
-    const phase = score >= 75 ? 'آغاز چرخه صعودی / فرصت قوی بازگشت' : score >= 55 ? 'نشانه‌های اولیه کف‌سازی و بهبود' : score >= 35 ? 'تخلیه نسبی ولی نیازمند تأیید پول' : 'هنوز نشانه معتبر بازگشت دیده نمی‌شود';
-    return { score, phase, checks };
+    if (!snap.hasTse) {
+  return { available: false, score: null, phase: 'در انتظار داده زنده TSETMC', checks };
+}
+const score = Math.round(checks.reduce((a, c) => a + (c.ok ? c.w : 0), 0));
+const phase = score >= 75 ? 'آغاز چرخه صعودی / فرصت قوی بازگشت' : score >= 55 ? 'نشانه‌های اولیه کف‌سازی و بهبود' : score >= 35 ? 'تخلیه نسبی ولی نیازمند تأیید پول' : 'هنوز نشانه معتبر بازگشت دیده نمی‌شود';
+return { available: true, score, phase, checks };
   }
 
   /* ---------- تجمیع IMRI، احتمالات ۵ افق و ماشین هشدار ۴ سطحی ---------- */
@@ -530,8 +554,8 @@
 
     // ذخیره تاریخچه روزانه (بدون تکرار و بدون نشت آینده)
     const dKey = todayKey();
-    if (!snap.isDemo) {
-      const rec = { day: dKey, imri, imoi: imoi.score, idx: snap.idxVal || 0, ts: Date.now() };
+    if (!snap.isDemo && snap.hasTse && availCnt >= 4) {
+  const rec = { day: dKey, imri, imoi: imoi.available ? imoi.score : null, idx: snap.idxVal || 0, ts: Date.now() };
       const idx = STATE.daily.findIndex((x) => x.day === dKey);
       if (idx >= 0) STATE.daily[idx] = rec; else STATE.daily.push(rec);
       if (STATE.daily.length > 180) STATE.daily = STATE.daily.slice(-180);
@@ -647,10 +671,15 @@
     const X = (i) => 10 + (i / (rows.length - 1)) * (W - 48);
     const Y = (v) => H - 16 - (clamp(v, 0, 100) / 100) * (H - 30);
     const plot = (key, col) => {
-      g.strokeStyle = col; g.lineWidth = 2; g.beginPath();
-      rows.forEach((r, i) => { i ? g.lineTo(X(i), Y(r[key])) : g.moveTo(X(i), Y(r[key])); });
-      g.stroke();
-    };
+  g.strokeStyle = col; g.lineWidth = 2; g.beginPath();
+  let started = false;
+  rows.forEach((r, i) => {
+    if (!Number.isFinite(r[key])) { started = false; return; }
+    started ? g.lineTo(X(i), Y(r[key])) : g.moveTo(X(i), Y(r[key]));
+    started = true;
+  });
+  g.stroke();
+};
     plot('imri', '#fb7185');
     plot('imoi', '#34d399');
   }
@@ -672,10 +701,15 @@
   function renderUI() {
     const R = STATE.lastResult;
     const pill = $el('imriTopPill');
-    if (pill && R) {
-      pill.className = 'imri-pill ' + R.level.cls;
-      pill.textContent = '🛡 IMRI ' + fnum(R.imri) + ' · ' + R.alert.level;
-    }
+   if (pill && R) {
+  if (R.dq.availCnt < 4) {
+    pill.className = 'imri-pill';
+    pill.textContent = '🛡 IMRI — · ناقص';
+  } else {
+    pill.className = 'imri-pill ' + R.level.cls;
+    pill.textContent = '🛡 IMRI ' + fnum(R.imri) + ' · ' + R.alert.level;
+  }
+}
     const pane = $el('tp-imri');
     if (!pane) return;
     if (!R) {
@@ -740,8 +774,8 @@
     const valRef = (STATE.cfg && STATE.cfg.validationRef) || {};
 
     const macroInputs = Object.entries(R.macro).map(([k, v]) =>
-      `<label class="f">${esc(v.desc)} (${esc(v.unit)})<input type="number" step="0.1" data-mk="${esc(k)}" value="${esc(v.val)}"></label>`
-    ).join('');
+  `<label class="f">${esc(v.desc)} (${esc(v.unit)})<input type="number" step="0.1" data-mk="${esc(k)}" placeholder="وارد کنید" value="${v.val == null ? '' : esc(v.val)}"></label>`
+).join('');
 
     pane.innerHTML = `
       <div class="card">
@@ -780,7 +814,7 @@
       </div>
 
       <div class="card">
-        <div class="ph"><h3>⏳ احتمال کالیبره‌شده اصلاح و ریزش در ۵ افق زمانی</h3><span class="sub">با بازه عدم قطعیت و قید یکنوایی</span></div>
+        <div class="ph"><h3>⏳ احتمال تخمینی اصلاح و ریزش در ۵ افق زمانی (مدل تجربی)</h3><span class="sub">با بازه عدم قطعیت و قید یکنوایی</span></div>
         <div class="tw"><table style="min-width:480px">
           <thead><tr><th>افق زمانی</th><th>تعریف اصلاح</th><th>احتمال اصلاح</th><th>تعریف ریزش</th><th>احتمال ریزش</th></tr></thead>
           <tbody>${hzHtml}</tbody>
@@ -812,7 +846,7 @@
         <div class="card">
           <div class="ph"><h3>📈 نمودار تاریخی IMRI (قرمز) و فرصت بازگشت (سبز)</h3><span class="sub">${fnum(STATE.daily.length)} روز ثبت‌شده</span></div>
           <canvas id="imriCanvas"></canvas>
-          <div class="note">اعتبارسنجی مرجع (Walk-Forward ۱۳۸۵–۱۴۰۴): Brier مدل <b>${valRef.imriBrier30d || '—'}</b> در برابر مبنای ساده <b>${valRef.baseRateBrier30d || '—'}</b> · خطای کاذب: ${fnum((valRef.falseAlarmRate || 0) * 100)}٪ · میانه پیش‌تازی: ${fnum(valRef.medianLeadDays)} روز.</div>
+          <div class="note">￼{valRef.imriBrier30d}</b> در برابر مبنای ساده <b>${valRef.baseRateBrier30d}</b> · خطای کاذب: ${fnum(valRef.falseAlarmRate * 100)}٪ · میانه پیش‌تازی: ${fnum(valRef.medianLeadDays)} روز.` : esc(valRef.note || 'مدل تجربی/اکتشافی — هنوز بکتست آماری واقعی روی دیتای تاریخی اجرا نشده است.')}</div>
         </div>
       </div>
 
