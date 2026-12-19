@@ -1009,16 +1009,16 @@ function analyze(S,rk){
   const sw=layers.reduce((s,x)=>s+x.w,0),sc=layers.reduce((s,x)=>s+x.w*x.v,0);
   const aligned=layers.filter(x=>x.v>=.22).length,conflict=layers.filter(x=>x.v<=-.28).length;
   const sellConflict=layers.filter(x=>x.v>=.28).length;
-let swingScore=Math.round(clamp(50+50*(sc/sw)-conflict4,0,100));
-const sellScore=Math.round(clamp(50-50(sc/sw)-sellConflict*4,0,100));
+let swingScore=Math.round(clamp(50+50*(sc/sw)-conflict*4,0,100));
+const sellScore=Math.round(clamp(50-50*(sc/sw)-sellConflict*4,0,100));
 
   gate(SG,'نقدشوندگی و معامله کافی',S.val>=minV&&S.cnt>=150,fa(S.val/BTOMAN,1)+' میلیارد');
   gate(SG,'قابل خرید (قفل صف و نزدیک سقف نیست)',S.hasBL&&!S.buyQ&&!S.nearMax&&!S.sellQ,!S.hasBL?'بدون ۵ سطر':S.buyQ?'صف خرید':S.sellQ?'صف فروش':S.nearMax?'چسبیده سقف':'آزاد');
   gate(SG,'تایید مستقل (≥ ۳ لایه هم‌جهت)',aligned>=3&&conflict<=1,fa(aligned)+' موافق / '+fa(conflict)+' مخالف');
   gate(SG,'ضدتعقیب قیمت (نزدیک EMA20)',distE20<=2.0&&(last/e20-1)<=.085,fa(distE20,1)+' ATR');
   gate(SG,'سقف RSI و بدون واگرایی',r<=71&&!divBad,'RSI '+fa(r,0)+(divBad?' (واگرا)':''));
-  const brokeR20=last>R201.002&&greenCandle&&volx>=1.5;
-gate(SG,'فضا تا مقاومت ۲۰ روزه',room>=0.9risk||brokeR20,brokeR20?'شکست با حجم':fa(room/risk,1)+'R');
+  const brokeR20=last>R20*1.002&&greenCandle&&volx>=1.5;
+gate(SG,'فضا تا مقاومت ۲۰ روزه',room>=0.9*risk||brokeR20,brokeR20?'شکست با حجم':fa(room/risk,1)+'R');
 gate(SG,'RR خالص پس از کارمزد '+fa(feePct,2)+'٪',rr1>=1.0&&rr2>=1.5,'TP1: '+fa(rr1,2)+' | TP2: '+fa(rr2,2));
   gate(SG,'کنترل ریسک و نبض بازار',!MK.panic&&!rk.locked,rk.locked?'قفل ریسک':MK.panic?'ریزش بازار':'آزاد');
 
