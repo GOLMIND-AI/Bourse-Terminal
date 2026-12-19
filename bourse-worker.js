@@ -1,19 +1,26 @@
 // ============================================================
-// GOLIX · Worker پراکسی بورس + موتور داده جهانی و اخبار IMRI (نسخه ۴)
+// GOLIX · Worker پراکسی بورس + موتور داده جهانی و اخبار IMRI (نسخه ۵ - امن‌شده)
 // مسیرها: /mw /clients /hist /bestlimits /overview /iran /global /news /diag /ping
 // ============================================================
 const JSON_HOSTS = ['https://cdn.tsetmc.com/api', 'https://cdn2.tsetmc.com/api', 'https://cdn4.tsetmc.com/api'];
 const LEGACY_HOSTS = ['https://old.tsetmc.com', 'http://old.tsetmc.com', 'https://www.tsetmc.com'];
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
+
+const DEFAULT_ORIGINS = [
+  'https://golix.sgzco.ir',
+  'https://bourse-terminal.pages.dev',
+  'https://bourse-ajy.pages.dev',
+  'http://localhost:8787',
+  'http://127.0.0.1:8787',
+  'http://localhost:3000',
+];
+const RELAY_PATHS = new Set(['/mw', '/clients', '/hist', '/bestlimits', '/overview', '/iran', '/diag']);
+
 const MW_QS_BL =
   'market=0&industrialGroup=&paperTypes%5B0%5D=1&paperTypes%5B1%5D=2&paperTypes%5B2%5D=3&paperTypes%5B3%5D=4' +
   '&paperTypes%5B4%5D=5&paperTypes%5B5%5D=6&paperTypes%5B6%5D=7&paperTypes%5B7%5D=8&paperTypes%5B8%5D=9' +
   '&showTraded=false&withBestLimits=true&hEven=0&RefID=0';
 const MW_QS_NOBL = MW_QS_BL.replace('withBestLimits=true', 'withBestLimits=false');
+
 const HDR = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
   Accept: 'application/json, text/plain, */*',
@@ -23,14 +30,82 @@ const HDR = {
 };
 
 const ONL = new Map();
+const RL = new Map();
+let lastOnlClean = 0;
+let lastRlClean = 0;
+
 let LAST_MW = null, LAST_CL = null, GLOBAL_CACHE = null, NEWS_CACHE = null, IRAN_CACHE = null;
 const HIST_CACHE = new Map();
 
-const json = (o, status = 200, ttl = 5) =>
-  new Response(JSON.stringify(o), {
+function allowedOrigins(env) {
+  const set = new Set(DEFAULT_ORIGINS);
+  const extra = env && env.ALLOWED_ORIGIN ? String(env.ALLOWED_ORIGIN) : '';
+  if (extra) extra.split(',').map((s) => s.trim()).filter(Boolean).forEach((s) => set.add(s));
+  return set;
+}
+
+function corsHeaders(req, env) {
+  const origin = req.headers.get('Origin');
+  const base = {
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-API-Key',
+    Vary: 'Origin',
+  };
+  if (origin && allowedOrigins(env).has(origin)) {
+    base['Access-Control-Allow-Origin'] = origin;
+  }
+  return base;
+}
+
+function json(req, env, o, status = 200, ttl = 5) {
+  return new Response(JSON.stringify(o), {
     status,
-    headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=' + ttl },
+    headers: {
+      ...corsHeaders(req, env),
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': ttl > 0 ? 'public, max-age=' + ttl : 'no-store',
+    },
   });
+}
+
+function checkRateLimit(ip, limit = 60, windowMs = 60000) {
+  const now = Date.now();
+  if (now - lastRlClean > 30000 || RL.size > 2000) {
+    lastRlClean = now;
+    for (const [k, v] of RL) if (now - v.t > windowMs) RL.delete(k);
+    while (RL.size > 2000) RL.delete(RL.keys().next().value);
+  }
+  const rec = RL.get(ip);
+  if (!rec || now - rec.t > windowMs) {
+    RL.set(ip, { t: now, c: 1 });
+    return true;
+  }
+  if (rec.c >= limit) return false;
+  rec.c++;
+  return true;
+}
+
+async function withEdgeCache(cacheKey, ttlSec, ctx, fetcher) {
+  const cacheUrl = 'https://golix-cache.internal/' + cacheKey;
+  const cacheReq = new Request(cacheUrl, { method: 'GET' });
+  try {
+    const cache = caches.default;
+    const hit = await cache.match(cacheReq);
+    if (hit) return await hit.json();
+  } catch {}
+  const data = await fetcher();
+  if (data && ttlSec > 0) {
+    try {
+      const cache = caches.default;
+      const resp = new Response(JSON.stringify(data), {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + ttlSec },
+      });
+      if (ctx && ctx.waitUntil) ctx.waitUntil(cache.put(cacheReq, resp));
+      else await cache.put(cacheReq, resp);
+    } catch {}
+  }
+  return data;
+}
 
 const rowsOf = (d) => (d && (d.marketwatch || d.marketWatch)) || (Array.isArray(d) ? d : []);
 const clOf = (d) => (d && (d.clientTypeAllDto || d.clientType || d.clientTypeAll)) || (Array.isArray(d) ? d : []);
@@ -113,7 +188,7 @@ function parseLegacyCL(txt) {
   return clientTypeAllDto.length ? { clientTypeAllDto, source: 'legacy-cl' } : null;
 }
 
-function parseLegacyHist(txt) {
+function parseLegacyHist(txt, n) {
   const closingPriceDaily = [];
   for (const row of String(txt || '').split(';')) {
     const f = row.split(',');
@@ -125,7 +200,9 @@ function parseLegacyHist(txt) {
       pClosing: +f[4] || 0, qTotTran5J: +f[5] || 0, pDrCotVal: +f[6] || +f[4] || 0,
     });
   }
-  return closingPriceDaily.length ? { closingPriceDaily, source: 'legacy-hist' } : null;
+  if (!closingPriceDaily.length) return null;
+  closingPriceDaily.sort((a, b) => a.dEven - b.dEven);
+  return { closingPriceDaily: closingPriceDaily.slice(-n), source: 'legacy-hist', adjusted: true };
 }
 
 async function upLegacy(path, parser, ttl, log) {
@@ -147,8 +224,8 @@ async function upLegacy(path, parser, ttl, log) {
   throw last;
 }
 
-async function getMarketWatch(qs, log) {
-  try { return await upJson('/ClosingPrice/GetMarketWatch?' + (qs || MW_QS_BL), 4, log, (x) => rowsOf(x).length > 50); }
+async function getMarketWatch(log) {
+  try { return await upJson('/ClosingPrice/GetMarketWatch?' + MW_QS_BL, 4, log, (x) => rowsOf(x).length > 50); }
   catch (e1) {
     try { return await upLegacy('/tsev2/data/MarketWatchInit.aspx?h=0&r=0', parseLegacyMW, 4, log); }
     catch (e2) { return await upJson('/ClosingPrice/GetMarketWatch?' + MW_QS_NOBL, 4, log, (x) => rowsOf(x).length > 50); }
@@ -165,19 +242,21 @@ async function getHistory(code, n, log) {
   if (cached && Date.now() - cached.t < 15 * 60000) return { d: cached.d, host: 'cache' };
   let res;
   try {
+    // اولویت با تاریخچه تعدیل‌شده (a=1) برای جلوگیری از خطای تقسیم سود و افزایش سرمایه
+    res = await upLegacy('/tsev2/chart/data/Financial.aspx?i=' + code + '&t=ph&a=1', (txt) => parseLegacyHist(txt, n), 600, log);
+  } catch (e) {
     res = await upJson('/ClosingPrice/GetClosingPriceDailyList/' + code + '/' + n, 600, log, (x) => {
       const a = x && (x.closingPriceDaily || x.closingPriceDailyList);
       return Array.isArray(a) && a.length > 0;
     });
-  } catch (e) {
-    res = await upLegacy('/tsev2/chart/data/Financial.aspx?i=' + code + '&t=ph&a=1', parseLegacyHist, 600, log);
+    res.d = { ...res.d, adjusted: false };
   }
   if (HIST_CACHE.size > 320) HIST_CACHE.delete(HIST_CACHE.keys().next().value);
   HIST_CACHE.set(key, { t: Date.now(), d: res.d });
   return res;
 }
 
-/* ---------- IMRI: داده‌های جهانی (نفت، طلا، مس، DXY، اوراق ۱۰ساله آمریکا، S&P، VIX) ---------- */
+/* ---------- IMRI: داده‌های جهانی ---------- */
 const GLOBAL_SYMS = [
   { key: 'brent', sym: 'BZ=F', label: 'نفت برنت' },
   { key: 'gold', sym: 'GC=F', label: 'انس طلا' },
@@ -223,7 +302,7 @@ async function getGlobal() {
   return d;
 }
 
-/* ---------- IMRI: جمع‌آوری و طبقه‌بندی ساختاریافته اخبار سیاسی و اقتصادی ---------- */
+/* ---------- IMRI: اخبار با تشخیص تکذیب و منفی‌سازی ---------- */
 const NEWS_FEEDS = [
   { id: 'gn_intl', lang: 'en', url: 'https://news.google.com/rss/search?q=(Iran+sanctions+OR+Iran+Israel+OR+Iran+oil+OR+Iran+nuclear+talks)+when:7d&hl=en-US&gl=US&ceid=US:en' },
   { id: 'gn_fa_macro', lang: 'fa', url: 'https://news.google.com/rss/search?q=(%D8%A8%D9%88%D8%B1%D8%B3+%D8%AA%D9%87%D8%B1%D8%A7%D9%86+OR+%D9%86%D8%B1%D8%AE+%D8%A8%D9%87%D8%B1%D9%87+OR+%D8%A7%D8%AE%D8%B2%D8%A7+OR+%D8%AE%D9%88%D8%B1%D8%A7%DA%A9+%D9%BE%D8%AA%D8%B1%D9%88%D8%B4%DB%8C%D9%85%DB%8C+OR+%D8%AA%D8%AD%D8%B1%DB%8C%D9%85)+when:7d&hl=fa&gl=IR&ceid=IR:fa' },
@@ -232,6 +311,7 @@ const NEWS_FEEDS = [
 const TRUSTED_SRC = /reuters|associated press|ap news|bloomberg|financial times|wall street journal|bbc|al jazeera|دنیای اقتصاد|اکوایران|ایرنا|ایسنا|تسنیم|فارس|مهر|سنا|کدال/i;
 const RUMOR_RE = /شایعه|گمانه‌زنی|احتمالاً|شنیده|منبع آگاه|rumor|reportedly|may consider|could|speculat|alleged/i;
 const ANALYSIS_RE = /تحلیل|بررسی|کارشناس|چشم‌انداز|سناریو|opinion|analysis|editorial|outlook|forecast/i;
+const NEGATION_RE = /تکذیب|رد کرد|رد شد|خبری از|منتفی|صحت ندارد|کذب|لغو شد|متوقف شد|نخواهد شد|ندارد|deny|denies|denied|reject|dismiss|false|no plan|not true|hoax|debunk|cancel/i;
 const RISK_UP_RE = /تحریم جدید|تشدید تحریم|حمله|درگیری|موشک|تنش|اسنپ‌بک|جنگ|افزایش نرخ بهره|گواهی سپرده|افزایش نرخ خوراک|قطع گاز|قطع برق|قیمت‌گذاری دستوری|sanction|strike|attack|escalat|snapback|military|war|tariff|ban|embargo/i;
 const RISK_DN_RE = /توافق|آتش‌بس|کاهش تنش|رفع تحریم|مذاکره مثبت|کاهش نرخ بهره|حمایت از بورس|حذف قیمت‌گذاری|deal|ceasefire|de-escalat|easing|talks progress|relief|truce/i;
 
@@ -248,15 +328,21 @@ function classifyNews(title, src) {
   if (/israel|اسرائیل|حمله|موشک|درگیری|جنگ|ceasefire|strike|attack/i.test(txt)) topic = 'israel_tension';
   else if (/sanction|تحریم|اسنپ‌بک|snapback|نفت|oil|embargo/i.test(txt)) topic = 'sanctions_oil';
   else if (/talks|مذاکر|nuclear|هسته‌ای|توافق|deal|آمریکا|us /i.test(txt)) topic = 'us_talks';
+
   let reliability = 'ANALYSIS';
   if (RUMOR_RE.test(title)) reliability = 'RUMOR';
   else if (ANALYSIS_RE.test(title)) reliability = 'ANALYSIS';
   else if (TRUSTED_SRC.test(src)) reliability = 'CONFIRMED';
+
   let impact = 0;
   if (RISK_UP_RE.test(title)) impact += /حمله|جنگ|اسنپ‌بک|strike|attack|war|snapback|افزایش نرخ بهره|خوراک/i.test(title) ? 4 : 2.5;
   if (RISK_DN_RE.test(title)) impact -= /توافق|آتش‌بس|ceasefire|deal|رفع تحریم/i.test(title) ? 3.5 : 2;
+
+  const negated = NEGATION_RE.test(title);
+  if (negated && impact !== 0) impact = -impact * 0.25;
+
   const relW = reliability === 'CONFIRMED' ? 1 : reliability === 'ANALYSIS' ? 0.45 : 0.15;
-  return { topic, reliability, impact: +(impact * relW).toFixed(2) };
+  return { topic, reliability, negated, impact: +(impact * relW).toFixed(2) };
 }
 
 function parseRss(xml, feedId) {
@@ -335,63 +421,117 @@ async function getIran() {
 }
 
 export default {
-  async fetch(req, env) {
-    if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
-    const u = new URL(req.url), p = u.pathname;
+  async fetch(req, env, ctx) {
+    const origin = req.headers.get('Origin');
+    if (req.method === 'OPTIONS') {
+      if (origin && !allowedOrigins(env).has(origin)) return new Response(null, { status: 403 });
+      return new Response(null, { headers: corsHeaders(req, env) });
+    }
+    if (req.method !== 'GET') return json(req, env, { error: 'Method not allowed' }, 405, 0);
+    if (origin && !allowedOrigins(env).has(origin)) return json(req, env, { error: 'Origin not allowed' }, 403, 0);
 
-    // مسیرهای جهانی و خبر همیشه مستقیم از کلودفلر (خارج از تحریم و فیلتر) اجرا می‌شوند
+    const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+    if (!checkRateLimit(ip, 60, 60000)) return json(req, env, { error: 'Too many requests' }, 429, 0);
+
+    // احراز هویت اختیاری (اگر در کلودفلر متغیر API_TOKEN را تنظیم کنی فعال می‌شود)
+    const u = new URL(req.url), p = u.pathname;
+    if (env && env.API_TOKEN && p !== '/' && p !== '/ping') {
+      const auth = req.headers.get('Authorization') || '';
+      const key = req.headers.get('X-API-Key') || (auth.startsWith('Bearer ') ? auth.slice(7) : '');
+      if (key !== env.API_TOKEN) return json(req, env, { error: 'Unauthorized' }, 401, 0);
+    }
+
     try {
-      if (p === '/global') return json(await getGlobal(), 200, 300);
-      if (p === '/news') return json(await getNews(), 200, 300);
+      if (p === '/global') return json(req, env, await withEdgeCache('global', 300, ctx, getGlobal), 200, 300);
+      if (p === '/news') return json(req, env, await withEdgeCache('news', 300, ctx, getNews), 200, 300);
       if (p === '/ping') {
-        const id = String(u.searchParams.get('id') || '').slice(0, 40), now = Date.now();
-        if (id) ONL.set(id, now);
-        for (const [k, t] of ONL) if (now - t > 150000) ONL.delete(k);
-        return json({ n: ONL.size }, 200, 0);
+        const id = String(u.searchParams.get('id') || '').trim();
+        const now = Date.now();
+        if (/^[a-zA-Z0-9_-]{4,40}$/.test(id)) {
+          if (ONL.size >= 2000 && !ONL.has(id)) ONL.delete(ONL.keys().next().value);
+          ONL.set(id, now);
+        }
+        if (now - lastOnlClean > 30000) {
+          lastOnlClean = now;
+          for (const [k, t] of ONL) if (now - t > 150000) ONL.delete(k);
+        }
+        return json(req, env, { n: ONL.size }, 200, 0);
       }
 
       const relay = env && env.IR_RELAY ? String(env.IR_RELAY).replace(/\/+$/, '') : '';
-      if (relay) {
-        const rr = await fetch(relay + p + u.search, { headers: { Accept: 'application/json' } });
-        return new Response(rr.body, {
-          status: rr.status,
-          headers: { ...CORS, 'Content-Type': rr.headers.get('content-type') || 'application/json; charset=utf-8' },
-        });
+      if (relay && RELAY_PATHS.has(p)) {
+        const cleanQs = new URLSearchParams();
+        if (p === '/hist' || p === '/bestlimits') {
+          const code = (u.searchParams.get('code') || '').replace(/\D/g, '');
+          if (!/^\d{6,20}$/.test(code)) return json(req, env, { error: 'code نامعتبر است' }, 400, 0);
+          cleanQs.set('code', code);
+          if (p === '/hist') cleanQs.set('n', String(Math.min(parseInt(u.searchParams.get('n') || '160', 10) || 160, 400)));
+        }
+        const qsStr = cleanQs.toString() ? '?' + cleanQs.toString() : '';
+        const rHdr = { Accept: 'application/json' };
+        if (env.RELAY_SECRET) rHdr['X-Relay-Secret'] = env.RELAY_SECRET;
+        const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 12000);
+        try {
+          const rr = await fetch(relay + p + qsStr, { headers: rHdr, signal: ctl.signal });
+          return new Response(rr.body, {
+            status: rr.status,
+            headers: { ...corsHeaders(req, env), 'Content-Type': rr.headers.get('content-type') || 'application/json; charset=utf-8' },
+          });
+        } finally {
+          clearTimeout(tm);
+        }
       }
 
-      if (p === '/iran') return json(await getIran(), 200, 45);
+      if (p === '/iran') return json(req, env, await withEdgeCache('iran', 45, ctx, getIran), 200, 45);
       if (p === '/mw') {
-        try { const { d } = await getMarketWatch(u.searchParams.get('qs'), null); LAST_MW = { t: Date.now(), d }; return json(d, 200, 4); }
-        catch (e) { if (LAST_MW && Date.now() - LAST_MW.t < 15 * 60000) return json(LAST_MW.d, 200, 2); throw e; }
+        try {
+          const d = await withEdgeCache('mw', 4, ctx, async () => (await getMarketWatch(null)).d);
+          LAST_MW = { t: Date.now(), d };
+          return json(req, env, d, 200, 4);
+        } catch (e) {
+          if (LAST_MW && Date.now() - LAST_MW.t < 15 * 60000) return json(req, env, LAST_MW.d, 200, 2);
+          throw e;
+        }
       }
       if (p === '/clients') {
-        try { const { d } = await getClients(null); LAST_CL = { t: Date.now(), d }; return json(d, 200, 10); }
-        catch (e) { if (LAST_CL && Date.now() - LAST_CL.t < 15 * 60000) return json(LAST_CL.d, 200, 5); throw e; }
+        try {
+          const d = await withEdgeCache('clients', 10, ctx, async () => (await getClients(null)).d);
+          LAST_CL = { t: Date.now(), d };
+          return json(req, env, d, 200, 10);
+        } catch (e) {
+          if (LAST_CL && Date.now() - LAST_CL.t < 15 * 60000) return json(req, env, LAST_CL.d, 200, 2);
+          throw e;
+        }
       }
       if (p === '/hist') {
         const code = (u.searchParams.get('code') || '').replace(/\D/g, '');
-        if (!code) return json({ error: 'code لازم است' }, 400);
+        if (!/^\d{6,20}$/.test(code)) return json(req, env, { error: 'code نامعتبر است' }, 400, 0);
         const n = Math.min(parseInt(u.searchParams.get('n') || '160', 10) || 160, 400);
-        return json((await getHistory(code, n, null)).d, 200, 600);
+        const d = await withEdgeCache('hist-' + code + '-' + n, 600, ctx, async () => (await getHistory(code, n, null)).d);
+        return json(req, env, d, 200, 600);
       }
       if (p === '/bestlimits') {
         const code = (u.searchParams.get('code') || '').replace(/\D/g, '');
-        if (!code) return json({ error: 'code لازم است' }, 400);
-        return json((await upJson('/BestLimits/' + code, 3, null, null)).d, 200, 3);
+        if (!/^\d{6,20}$/.test(code)) return json(req, env, { error: 'code نامعتبر است' }, 400, 0);
+        const d = await withEdgeCache('bl-' + code, 3, ctx, async () => (await upJson('/BestLimits/' + code, 3, null, null)).d);
+        return json(req, env, d, 200, 3);
       }
-      if (p === '/overview') return json((await upJson('/MarketData/GetMarketOverview/1', 15, null, null)).d, 200, 15);
+      if (p === '/overview') {
+        const d = await withEdgeCache('overview', 15, ctx, async () => (await upJson('/MarketData/GetMarketOverview/1', 15, null, null)).d);
+        return json(req, env, d, 200, 15);
+      }
       if (p === '/diag') {
         const log = [];
         let mwRes = null, clCount = 0;
-        try { mwRes = await getMarketWatch(null, log); }
-        catch (e) { return json({ ok: false, attempts: log, error: String((e && e.message) || e) }, 200, 0); }
+        try { mwRes = await getMarketWatch(log); }
+        catch (e) { return json(req, env, { ok: false, attempts: log, error: String((e && e.message) || e) }, 200, 0); }
         try { clCount = clOf((await getClients(null)).d).length; } catch {}
         const d = mwRes.d, rows = rowsOf(d);
-        return json({ ok: rows.length > 0, host: mwRes.host, source: d.source || 'json-api', attempts: log, rows: rows.length, clients: clCount, bestLimits: (d.bestLimits || []).length }, 200, 0);
+        return json(req, env, { ok: rows.length > 0, host: mwRes.host, source: d.source || 'json-api', attempts: log, rows: rows.length, clients: clCount, bestLimits: (d.bestLimits || []).length }, 200, 0);
       }
-      return json({ ok: true, version: 4, routes: ['/mw', '/clients', '/hist', '/bestlimits', '/overview', '/iran', '/global', '/news', '/diag', '/ping'] });
+      return json(req, env, { ok: true, version: 5, routes: ['/mw', '/clients', '/hist', '/bestlimits', '/overview', '/iran', '/global', '/news', '/diag', '/ping'] }, 200, 60);
     } catch (e) {
-      return json({ error: String((e && e.message) || e) }, 502, 0);
+      return json(req, env, { error: String((e && e.message) || e) }, 502, 0);
     }
   },
 };
