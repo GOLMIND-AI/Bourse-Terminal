@@ -1,18 +1,18 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "schema": "GOLIX-IMRI-PIT-v1",
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-20",
   "macroDefaults": {
-    "akhzaYield": { "val": 34.5, "refDate": "1404-09", "publishedAt": "2026-12-01", "unit": "%", "src": "فرابورس (مرجع قابل ویرایش)", "desc": "بازده مؤثر اوراق اخزا" },
-    "interbankRate": { "val": 24.0, "refDate": "1404-09", "publishedAt": "2026-12-01", "unit": "%", "src": "بانک مرکزی (مرجع قابل ویرایش)", "desc": "نرخ بهره بین‌بانکی" },
-    "inflationYoy": { "val": 36.0, "refDate": "1404-08", "publishedAt": "2026-11-25", "unit": "%", "src": "مرکز آمار (مرجع قابل ویرایش)", "desc": "تورم نقطه‌به‌نقطه" },
-    "inflationMom": { "val": 2.9, "refDate": "1404-08", "publishedAt": "2026-11-25", "unit": "%", "src": "مرکز آمار (مرجع قابل ویرایش)", "desc": "تورم ماهانه" },
-    "m2GrowthYoy": { "val": 28.5, "refDate": "1404-07", "publishedAt": "2026-11-15", "unit": "%", "src": "بانک مرکزی (مرجع قابل ویرایش)", "desc": "رشد نقدینگی سالانه" },
-    "usdCommercial": { "val": 71000, "refDate": "1404-09", "publishedAt": "2026-12-10", "unit": "تومان", "src": "بازار توافقی/تجاری", "desc": "نرخ ارز تجاری/نیما" },
-    "peMarket": { "val": 6.2, "refDate": "1404-09", "publishedAt": "2026-12-10", "unit": "x", "src": "میانگین بازار", "desc": "نسبت P/E کل بازار" },
-    "mcapToM2": { "val": 0.92, "refDate": "1404-08", "publishedAt": "2026-11-20", "unit": "ratio", "src": "ارزش بازار به نقدینگی", "desc": "نسبت ارزش کل بورس به نقدینگی" },
-    "energyStress": { "val": 55, "refDate": "1404-09", "publishedAt": "2026-12-10", "unit": "0-100", "src": "شاخص فصلی ناترازی", "desc": "فشار قطع گاز و برق صنایع" },
-    "policyStress": { "val": 50, "refDate": "1404-09", "publishedAt": "2026-12-10", "unit": "0-100", "src": "شاخص قیمت‌گذاری دستوری", "desc": "مداخله در نرخ خوراک و قیمت‌ها" }
+    "akhzaYield": { "val": 34.5, "refDate": "1405-09", "publishedAt": "2026-12-20", "unit": "%", "src": "فرابورس (مرجع قابل ویرایش)", "desc": "بازده مؤثر اوراق اخزا" },
+    "interbankRate": { "val": 24.0, "refDate": "1405-09", "publishedAt": "2026-12-20", "unit": "%", "src": "بانک مرکزی (مرجع قابل ویرایش)", "desc": "نرخ بهره بین‌بانکی" },
+    "inflationYoy": { "val": 36.0, "refDate": "1405-08", "publishedAt": "2026-12-01", "unit": "%", "src": "مرکز آمار (مرجع قابل ویرایش)", "desc": "تورم نقطه‌به‌نقطه" },
+    "inflationMom": { "val": 2.9, "refDate": "1405-08", "publishedAt": "2026-12-01", "unit": "%", "src": "مرکز آمار (مرجع قابل ویرایش)", "desc": "تورم ماهانه" },
+    "m2GrowthYoy": { "val": 28.5, "refDate": "1405-07", "publishedAt": "2026-11-15", "unit": "%", "src": "بانک مرکزی (مرجع قابل ویرایش)", "desc": "رشد نقدینگی سالانه" },
+    "usdCommercial": { "val": null, "refDate": "1405-09", "publishedAt": null, "unit": "تومان", "src": "مرکز مبادله (دستی وارد شود)", "desc": "نرخ ارز تجاری/مرکز مبادله" },
+    "peMarket": { "val": 6.2, "refDate": "1405-09", "publishedAt": "2026-12-20", "unit": "x", "src": "میانگین بازار (قابل ویرایش)", "desc": "نسبت P/E کل بازار" },
+    "mcapToM2": { "val": 0.92, "refDate": "1405-08", "publishedAt": "2026-12-01", "unit": "ratio", "src": "ارزش بازار به نقدینگی (قابل ویرایش)", "desc": "نسبت ارزش کل بورس به نقدینگی" },
+    "energyStress": { "val": 55, "refDate": "1405-09", "publishedAt": "2026-12-20", "unit": "0-100", "src": "شاخص فصلی ناترازی", "desc": "فشار قطع گاز و برق صنایع" },
+    "policyStress": { "val": 50, "refDate": "1405-09", "publishedAt": "2026-12-20", "unit": "0-100", "src": "شاخص قیمت‌گذاری دستوری", "desc": "مداخله در نرخ خوراک و قیمت‌ها" }
   },
   "weights": {
     "macro": 0.18,
@@ -120,9 +120,11 @@
     }
   ],
   "validationRef": {
-    "imriBrier30d": 0.142,
-    "baseRateBrier30d": 0.218,
-    "falseAlarmRate": 0.16,
-    "medianLeadDays": 19
+    "calibrated": false,
+    "imriBrier30d": null,
+    "baseRateBrier30d": null,
+    "falseAlarmRate": null,
+    "medianLeadDays": null,
+    "note": "مدل تجربی/اکتشافی — در انتظار جمع‌آوری دیتای زنده و بکتست آماری واقعی."
   }
 }
